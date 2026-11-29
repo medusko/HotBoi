@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.2-RC3] - 2026-11-27
+## [v1.0.2-RC3] - 2026-11-28
 
 ### 🌟 Release Candidate 3 Highlights
 - **Android Home Screen Thermal Widget**:
