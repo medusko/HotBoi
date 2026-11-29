@@ -18,7 +18,6 @@ class ThermalWorker(
 
         val mode = prefs.getString(SshCollector.KEY_COLLECTION_MODE, SshCollector.MODE_SSH) ?: SshCollector.MODE_SSH
         if (mode == SshCollector.MODE_SSH) {
-            // One-shot session for background worker so zero idle sockets remain open after wake
             val result = SshCollector.collectViaSsh(context, usePool = false)
             if (result.isSuccess) {
                 val sample = result.getOrThrow()
@@ -41,6 +40,15 @@ class ThermalWorker(
                 HotBoiWidgetProvider.updateAllWidgets(context)
             }
         }
+
+        // Chain next run when configured for sub-15-minute intervals (1m, 5m, 10m, or custom <15m)
+        val intervalMin = prefs.getInt(SshCollector.KEY_BG_INTERVAL_MIN, SshCollector.DEFAULT_BG_INTERVAL_MIN)
+            .coerceAtLeast(1)
+            .toLong()
+        if (intervalMin < 15L && prefs.getBoolean(SshCollector.KEY_BG_ENABLED, false)) {
+            HotBoiApp.enqueueNextFastWork(context, intervalMin)
+        }
+
         return Result.success()
     }
 }

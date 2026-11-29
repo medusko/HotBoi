@@ -18,9 +18,8 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * Medusko-themed Android Home Screen AppWidget displaying live SFP+ Optic Temp,
+ * Medusko-themed Android Home Screen AppWidget displaying large, high-visibility SFP+ Optic Temp,
  * CPU Core 0 Temp, Optical Rx Power (dBm), and ICMP Ping Latency with 1-tap refresh.
- * Honors HotBoi's in-app Theme Mode (Dark Obsidian / Warm Linen / System Default).
  */
 class HotBoiWidgetProvider : AppWidgetProvider() {
 
@@ -111,6 +110,12 @@ class HotBoiWidgetProvider : AppWidgetProvider() {
             }
         }
 
+        internal fun formatTemperatureValueOnly(tempC: Double?, useFahrenheit: Boolean): String {
+            if (tempC == null || tempC <= 0.0) return "--"
+            val value = if (useFahrenheit) (tempC * 9.0 / 5.0) + 32.0 else tempC
+            return String.format(Locale.US, "%.1f°", value)
+        }
+
         internal fun formatTemperature(tempC: Double?, useFahrenheit: Boolean): String {
             if (tempC == null || tempC <= 0.0) return "--"
             return if (useFahrenheit) {
@@ -149,12 +154,12 @@ class HotBoiWidgetProvider : AppWidgetProvider() {
             val sample = TelemetryRepository.getLatestSample(context, mode)
             val rv = RemoteViews(context.packageName, R.layout.widget_hotboi_thermal)
 
-            // Apply Medusko Dark Obsidian (#191C23) or Warm Cream/Linen (#FFFDF9) palette
             val cardBgRes = if (isDark) R.drawable.widget_card_bg_dark else R.drawable.widget_card_bg_light
             val tileBgRes = if (isDark) R.drawable.widget_tile_bg_dark else R.drawable.widget_tile_bg_light
-            val bluePillRes = if (isDark) R.drawable.widget_status_pill_dark else R.drawable.widget_status_pill_light
+            val greenPillRes = if (isDark) R.drawable.widget_status_pill_green_dark else R.drawable.widget_status_pill_green_light
 
             val blueColor = Color.parseColor(if (isDark) "#60A5FA" else "#2E6BD9")
+            val greenColor = Color.parseColor(if (isDark) "#34D399" else "#065F46")
             val amberColor = Color.parseColor(if (isDark) "#FBBF24" else "#B45309")
             val purpleColor = Color.parseColor(if (isDark) "#C084FC" else "#7E22CE")
             val orangeColor = Color.parseColor(if (isDark) "#FF9100" else "#D97706")
@@ -219,28 +224,35 @@ class HotBoiWidgetProvider : AppWidgetProvider() {
                 rv.setTextViewText(R.id.tvWidgetCpu, formatTemperature(sample.cpu0Temp, isFahrenheit))
                 rv.setTextColor(R.id.tvWidgetCpu, if (sample.cpu0Temp >= thresholdC) alertColor else amberColor)
 
-                val rxText = if (sample.rxPower != 0.0) String.format(Locale.US, "%.1f", sample.rxPower) else "--"
+                val rxText = if (sample.rxPower != 0.0) String.format(Locale.US, "%.1f dBm", sample.rxPower) else "--"
                 rv.setTextViewText(R.id.tvWidgetRx, rxText)
 
                 val pingText = if (sample.pingMs > 0.0) String.format(Locale.US, "%.1f ms", sample.pingMs) else "--"
                 rv.setTextViewText(R.id.tvWidgetPing, pingText)
 
+                val isOffline = mode == SshCollector.MODE_OFFLINE
                 val badgeText = when {
                     isRefreshing -> "SYNC…"
                     statusOverride != null -> statusOverride
                     isOverThreshold -> "HOT!"
-                    mode == SshCollector.MODE_OFFLINE -> "CACHED"
+                    isOffline -> "CACHED"
                     sample.ploam.isNotBlank() -> sample.ploam
-                    else -> "LIVE"
+                    else -> "CONNECTED"
                 }
                 rv.setTextViewText(R.id.tvWidgetState, badgeText)
                 val useRedPill = isOverThreshold || statusOverride == "ERR"
-                rv.setInt(
-                    R.id.tvWidgetState,
-                    "setBackgroundResource",
-                    if (useRedPill) R.drawable.widget_alert_pill_bg else bluePillRes
-                )
-                rv.setTextColor(R.id.tvWidgetState, if (useRedPill) alertColor else blueColor)
+                val pillRes = when {
+                    useRedPill -> R.drawable.widget_alert_pill_bg
+                    isOffline -> tileBgRes
+                    else -> greenPillRes
+                }
+                val pillTextColor = when {
+                    useRedPill -> alertColor
+                    isOffline -> textSecondary
+                    else -> greenColor
+                }
+                rv.setInt(R.id.tvWidgetState, "setBackgroundResource", pillRes)
+                rv.setTextColor(R.id.tvWidgetState, pillTextColor)
 
                 val shortTime = if (sample.timestamp.contains(" ")) {
                     sample.timestamp.split(" ")[1].take(5)
@@ -265,9 +277,9 @@ class HotBoiWidgetProvider : AppWidgetProvider() {
                 rv.setInt(
                     R.id.tvWidgetState,
                     "setBackgroundResource",
-                    if (isErr) R.drawable.widget_alert_pill_bg else bluePillRes
+                    if (isErr) R.drawable.widget_alert_pill_bg else tileBgRes
                 )
-                rv.setTextColor(R.id.tvWidgetState, if (isErr) alertColor else blueColor)
+                rv.setTextColor(R.id.tvWidgetState, if (isErr) alertColor else textSecondary)
                 rv.setTextViewText(R.id.tvWidgetFooterRight, if (isRefreshing) "Probing…" else "Tap ↻ to probe")
             }
 

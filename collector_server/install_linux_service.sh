@@ -23,7 +23,23 @@ API_TOKEN="${HOTBOI_API_TOKEN:-}"
 echo "[*] Installing HotBoi Telemetry Daemon for Debian/Ubuntu..."
 
 mkdir -p "${TARGET_DIR}"
+
+# Preserve existing live telemetry history if present
+TMP_BACKUP="$(mktemp -d)"
+for hist in telemetry_history.csv telemetry_history.json telemetry_history.jsonl; do
+  if [ -f "${TARGET_DIR}/${hist}" ]; then
+    cp -p "${TARGET_DIR}/${hist}" "${TMP_BACKUP}/${hist}"
+  fi
+done
+
 cp -r "${SRC_DIR}"/* "${TARGET_DIR}/"
+
+for hist in telemetry_history.csv telemetry_history.json telemetry_history.jsonl; do
+  if [ -f "${TMP_BACKUP}/${hist}" ]; then
+    cp -p "${TMP_BACKUP}/${hist}" "${TARGET_DIR}/${hist}"
+  fi
+done
+rm -rf "${TMP_BACKUP}"
 chmod +x "${TARGET_DIR}/hotboi_collector.py"
 
 if ! command -v python3 &>/dev/null; then

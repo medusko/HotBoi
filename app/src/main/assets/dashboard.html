@@ -22,9 +22,9 @@
       --accent-purple: #c084fc;
       --accent-orange: #ff9100;
       --alert-red: #ff1744;
-      --status-bg: rgba(46, 107, 217, 0.18);
-      --status-border: rgba(96, 165, 250, 0.42);
-      --status-text: #60a5fa;
+      --status-bg: rgba(16, 185, 129, 0.18);
+      --status-border: rgba(52, 211, 153, 0.45);
+      --status-text: #34d399;
       --grid-color: #2e3342;
       --x-grid-color: #191c23;
       --badge-offline-bg: #222631;
@@ -47,9 +47,9 @@
       --accent-purple: #7e22ce;
       --accent-orange: #d97706;
       --alert-red: #dc2626;
-      --status-bg: rgba(46, 107, 217, 0.12);
-      --status-border: rgba(46, 107, 217, 0.35);
-      --status-text: #2e6bd9;
+      --status-bg: #d1fae5;
+      --status-border: rgba(5, 150, 105, 0.35);
+      --status-text: #065f46;
       --grid-color: #dcd4c6;
       --x-grid-color: #ece5d9;
       --badge-offline-bg: #ece5d9;
@@ -548,7 +548,8 @@
           }
         },
         plugins: {
-          legend: { 
+          legend: {
+            onClick: function() {},
             labels: { 
               color: '#f1f3f8',
               font: { weight: '600' }
@@ -602,7 +603,8 @@
           }
         },
         plugins: {
-          legend: { 
+          legend: {
+            onClick: function() {},
             labels: { 
               color: '#f1f3f8',
               font: { weight: '600' }
@@ -704,8 +706,14 @@
         return currentUnit === "F" ? arr.map(function(v) { return Number(cToF(v).toFixed(1)); }) : arr;
       };
 
-      // Update Temp Chart
+      // Update Temp Chart (ensure all datasets remain visible with zero strikethrough)
       if (window.tempChartInstance) {
+        for (var dIdx = 0; dIdx < window.tempChartInstance.data.datasets.length; dIdx++) {
+          window.tempChartInstance.data.datasets[dIdx].hidden = false;
+          if (typeof window.tempChartInstance.setDatasetVisibility === "function") {
+            window.tempChartInstance.setDatasetVisibility(dIdx, true);
+          }
+        }
         window.tempChartInstance.data.labels = slicedLabels;
         window.tempChartInstance.data.fullTimestamps = slicedFullTs;
         window.tempChartInstance.data.datasets[0].label = "Laser Optic (" + unitSym + ")";
@@ -847,11 +855,11 @@
             if (valPloam) valPloam.textContent = "State " + (s.ploam || "O5.1") + " (Cached)";
           } else {
             if (badgeState) {
-              badgeState.style.background = isLightMode ? "rgba(46, 107, 217, 0.12)" : "rgba(46, 107, 217, 0.18)";
-              badgeState.style.color = isLightMode ? "#2e6bd9" : "#60a5fa";
-              badgeState.style.border = isLightMode ? "1px solid rgba(46, 107, 217, 0.35)" : "1px solid rgba(96, 165, 250, 0.42)";
+              badgeState.style.background = isLightMode ? "#d1fae5" : "rgba(16, 185, 129, 0.18)";
+              badgeState.style.color = isLightMode ? "#065f46" : "#34d399";
+              badgeState.style.border = isLightMode ? "1px solid rgba(5, 150, 105, 0.35)" : "1px solid rgba(52, 211, 153, 0.45)";
             }
-            if (dotState) dotState.style.background = isLightMode ? "#2e6bd9" : "#60a5fa";
+            if (dotState) dotState.style.background = isLightMode ? "#059669" : "#34d399";
             if (valPloam) valPloam.textContent = "State " + (s.ploam || "O5.1") + " (Connected)";
           }
 

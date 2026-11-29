@@ -6,7 +6,9 @@ import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.jcraft.jsch.JSch
@@ -26,7 +28,6 @@ class HotBoiApp : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // Register BouncyCastle for Ed25519 & Curve25519 SSH key support on Android
         try {
             Security.removeProvider(BouncyCastleProvider.PROVIDER_NAME)
             Security.insertProviderAt(BouncyCastleProvider(), 1)
@@ -34,7 +35,6 @@ class HotBoiApp : Application() {
             Log.e("HotBoiApp", "Failed to register BouncyCastleProvider", e)
         }
 
-        // Route JSch logging to Logcat in debug builds only
         if (BuildConfig.DEBUG) {
             JSch.setLogger(object : Logger {
                 override fun isEnabled(level: Int): Boolean = true
@@ -44,7 +44,6 @@ class HotBoiApp : Application() {
             })
         }
 
-        // Initialize Google Mobile Ads SDK off critical frame when advertising is enabled
         if (BuildConfig.SHOW_ADS) {
             appScope.launch {
                 try {
@@ -55,7 +54,6 @@ class HotBoiApp : Application() {
             }
         }
 
-        // Apply saved theme mode
         val prefs = getSharedPreferences(SshCollector.PREFS_NAME, Context.MODE_PRIVATE)
         val themeMode = prefs.getString(SshCollector.KEY_THEME_MODE, SshCollector.THEME_SYSTEM) ?: SshCollector.THEME_SYSTEM
         when (themeMode) {
@@ -66,7 +64,6 @@ class HotBoiApp : Application() {
 
         NotificationHelper.createNotificationChannel(this)
 
-        // Warm JSONL telemetry history cache asynchronously on structured IO dispatcher
         appScope.launch {
             TelemetryRepository.initialize(applicationContext)
         }
@@ -74,33 +71,62 @@ class HotBoiApp : Application() {
     }
 
     companion object {
+        private const val UNIQUE_PERIODIC_WORK = "hotboi_thermal_monitor"
+        private const val UNIQUE_FAST_WORK = "hotboi_thermal_monitor_fast"
+
         fun rescheduleBackgroundWork(context: Context) {
             val prefs = context.getSharedPreferences(SshCollector.PREFS_NAME, Context.MODE_PRIVATE)
             val isEnabled = prefs.getBoolean(SshCollector.KEY_BG_ENABLED, false)
             val wm = WorkManager.getInstance(context)
 
             if (!isEnabled) {
-                wm.cancelUniqueWork("hotboi_thermal_monitor")
+                wm.cancelUniqueWork(UNIQUE_PERIODIC_WORK)
+                wm.cancelUniqueWork(UNIQUE_FAST_WORK)
                 return
             }
 
-            val intervalMin = prefs.getInt(SshCollector.KEY_BG_INTERVAL_MIN, 60).toLong()
+            val intervalMin = prefs.getInt(SshCollector.KEY_BG_INTERVAL_MIN, SshCollector.DEFAULT_BG_INTERVAL_MIN)
+                .coerceAtLeast(1)
+                .toLong()
 
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
 
-            val workRequest = PeriodicWorkRequestBuilder<ThermalWorker>(
-                intervalMin, TimeUnit.MINUTES,
-                15, TimeUnit.MINUTES
-            )
+            if (intervalMin < 15L) {
+                // WorkManager PeriodicWorkRequest clamps <15m to 15m; use self-chaining OneTimeWorkRequest for 1m/5m/10m/custom <15m
+                wm.cancelUniqueWork(UNIQUE_PERIODIC_WORK)
+                enqueueNextFastWork(context, intervalMin)
+            } else {
+                wm.cancelUniqueWork(UNIQUE_FAST_WORK)
+                val flexMin = minOf(15L, intervalMin / 2L).coerceAtLeast(5L)
+                val workRequest = PeriodicWorkRequestBuilder<ThermalWorker>(
+                    intervalMin, TimeUnit.MINUTES,
+                    flexMin, TimeUnit.MINUTES
+                )
+                    .setConstraints(constraints)
+                    .build()
+
+                wm.enqueueUniquePeriodicWork(
+                    UNIQUE_PERIODIC_WORK,
+                    ExistingPeriodicWorkPolicy.UPDATE,
+                    workRequest
+                )
+            }
+        }
+
+        fun enqueueNextFastWork(context: Context, delayMinutes: Long) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val nextReq = OneTimeWorkRequestBuilder<ThermalWorker>()
+                .setInitialDelay(delayMinutes.coerceAtLeast(1L), TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .build()
-
-            wm.enqueueUniquePeriodicWork(
-                "hotboi_thermal_monitor",
-                ExistingPeriodicWorkPolicy.UPDATE,
-                workRequest
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                UNIQUE_FAST_WORK,
+                ExistingWorkPolicy.REPLACE,
+                nextReq
             )
         }
     }

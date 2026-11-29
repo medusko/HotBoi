@@ -11,10 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🌟 Release Candidate 3 Highlights
 - **Android Home Screen Thermal Widget**:
-  - Added a resizable `4x2` Medusko-themed home screen widget (`HotBoiWidgetProvider`) displaying live **SFP+ Optic Temp**, **CPU Core 0 Temp**, **Optical Rx Power (dBm)**, **ICMP Ping Latency**, active link/PLOAM state pill (`O5.1`, `HOT!`, `CACHED`), and **1-tap live refresh** with an inline progress spinner.
+  - Added a resizable `4x2` Medusko-themed home screen widget (`HotBoiWidgetProvider`) arranged in a spacious **2×2 KPI grid** with large, auto-scaling hero measurements (`44.3°C`, `58.0°C`, `-22.1 dBm`, `7.4 ms`), an emerald green live link/PLOAM status pill (`O5.1`, `CONNECTED`, `HOT!`, `CACHED`), and **1-tap live refresh** with an inline progress spinner.
   - Added **1-tap "Pin Home Screen Thermal Widget"** button in **Settings → Appearance & Units** via `AppWidgetManager.requestPinAppWidget`, plus automatic widget synchronization across °C/°F toggles, Light/Dark theme changes, foreground refreshes, and background `ThermalWorker` runs.
-- **Unified Medusko Design System (Keyboardy & Lagatron Parity)**:
-  - Aligned Light Mode (Warm Cream / Linen `#F6F1E8` & `#FFFDF9`) and Dark Mode (Dark Obsidian `#101216` & `#191C23`) with **Medusko Cobalt Blue (`#2E6BD9`)**, **Sky Blue (`#60A5FA`)**, **Warm Gold (`#FBBF24` / `#B45309`)**, **Violet**, and **Lagatron Orange (`#FF9100`)**, removing legacy green UI and chart accents across native dialogs and the WebView/web dashboards.
+- **Flexible Background Polling (`1m` to Custom)**:
+  - Updated **Settings → Background Interval** with `1 minute`, `5 minutes`, `10 minutes`, `15 minutes (Recommended)`, `30 minutes`, and `Custom...` (with a dedicated custom minutes input field), backed by self-chaining `OneTimeWorkRequest` scheduling for sub-15-minute intervals.
+- **Unified Medusko Design System & Chart Refinements**:
+  - Aligned Light Mode (Warm Cream / Linen `#F6F1E8` & `#FFFDF9`) and Dark Mode (Dark Obsidian `#101216` & `#191C23`) with **Medusko Cobalt Blue (`#2E6BD9`)**, **Sky Blue (`#60A5FA`)**, **Warm Gold (`#FBBF24` / `#B45309`)**, **Violet**, and **Lagatron Orange (`#FF9100`)**, while preserving **Emerald Green** strictly for active `State O5.1 (Connected)` link indicators.
+  - Disabled accidental Chart.js legend click dataset toggling so chart legend labels (`CPU Core 0`, `Trip Limit`, etc.) never show strikethrough lines in Light or Dark mode.
 - **Pooled SSH Engine & Pure POSIX `/bin/sh` Probe**:
   - Replaced remote `python3` scripts with an injection-sanitized POSIX `/bin/sh` + `awk` probe (`ping -c 1 -W 1` overlapped with `ethtool -m`), cutting probe latency to ~150 ms and supporting `python3`-less switches and OpenWrt/BusyBox gateways.
   - Added authenticated `JSch` session pooling for foreground polling with automatic cleanup on `Activity.onStop()`.
@@ -26,7 +29,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **R8 Full-Mode, JSONL Storage & WebView Runtime Optimization**:
   - Enabled R8 full mode, added Baseline Profile rules (`baseline-prof.txt`), and stripped unused BouncyCastle Post-Quantum lookup tables, shrinking the release APK to **4.6 MB** (`-25%` compressed / `-2.26 MB` uncompressed).
   - Migrated local sample persistence to O(1) append-only `.jsonl` files and upgraded the dashboard to `WebViewAssetLoader` + `WebMessageCompat` single-sample incremental deltas (~300 bytes per poll).
-  - Added `bundleRelease` (`.aab`) generation alongside `.apk` in GitHub Actions CI.
 
 ---
 

@@ -82,6 +82,7 @@ object SshCollector {
     const val DEFAULT_WIN_SERVER_URL = "http://192.168.0.171:8080"
     const val DEFAULT_LINUX_SERVER_URL = "http://192.168.0.150:8080"
     const val DEFAULT_ALERT_THRESHOLD = 79.0
+    const val DEFAULT_BG_INTERVAL_MIN = 15
     const val DEFAULT_PING_TARGET = "1.1.1.1"
     const val DEFAULT_DEVICE_NAME = "Primary Network Gateway"
     const val DEFAULT_SFP_INTERFACE = "eth6"

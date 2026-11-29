@@ -63,26 +63,23 @@ jobs:
           (ws / "keystore.properties").write_text("\n".join(lines), encoding="utf-8")
           PY
 
-      - name: Run Unit Tests & Build Signed Release APK + Play Store AAB
-        run: ./gradlew testDebugUnitTest assembleRelease bundleRelease
+      - name: Run Unit Tests & Build Signed Release APK
+        run: ./gradlew testDebugUnitTest assembleRelease
 
       - name: Clean Up Release Signing Material
         if: always()
         run: rm -f "${{ github.workspace }}/release.keystore" "${{ github.workspace }}/keystore.properties"
 
-      - name: Stage Release Artifacts
+      - name: Rename APK
         run: |
           VERSION="${GITHUB_REF_NAME:-v1.0.2-RC3}"
           cp app/build/outputs/apk/release/app-release.apk "HotBoi-Android-${VERSION}.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "HotBoi-Android-${VERSION}.aab"
 
-      - name: Upload Android Release Artifacts
+      - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: android-release
-          path: |
-            HotBoi-Android-*.apk
-            HotBoi-Android-*.aab
+          name: android-apk
+          path: HotBoi-Android-*.apk
 
   release:
     needs: [build-android]
@@ -118,5 +115,4 @@ jobs:
           prerelease: true
           files: |
             HotBoi-Android-*.apk
-            HotBoi-Android-*.aab
           body_path: release_notes.md

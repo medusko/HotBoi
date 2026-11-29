@@ -10,10 +10,34 @@ API_TOKEN="${HOTBOI_API_TOKEN:-}"
 
 echo "Installing HotBoi macOS Collector Service..."
 mkdir -p "${TARGET_DIR}"
+
+# Preserve existing live telemetry history if present
+TMP_BACKUP="$(mktemp -d)"
+for hist in telemetry_history.csv telemetry_history.json telemetry_history.jsonl; do
+    if [ -f "${TARGET_DIR}/${hist}" ]; then
+        cp -p "${TARGET_DIR}/${hist}" "${TMP_BACKUP}/${hist}"
+    fi
+done
+
 cp -r "${DIR}"/* "${TARGET_DIR}/"
+
+for hist in telemetry_history.csv telemetry_history.json telemetry_history.jsonl; do
+    if [ -f "${TMP_BACKUP}/${hist}" ]; then
+        cp -p "${TMP_BACKUP}/${hist}" "${TARGET_DIR}/${hist}"
+    fi
+done
+rm -rf "${TMP_BACKUP}"
 chmod +x "${TARGET_DIR}/hotboi_collector.py"
 
 mkdir -p "${HOME}/Library/LaunchAgents"
+
+# Migrate away from legacy com.zlatty.hotboi LaunchAgent if present
+LEGACY_PLIST="${HOME}/Library/LaunchAgents/com.zlatty.hotboi.plist"
+if [ -f "${LEGACY_PLIST}" ]; then
+    echo "Unloading legacy LaunchAgent (${LEGACY_PLIST})..."
+    launchctl unload "${LEGACY_PLIST}" 2>/dev/null || true
+    rm -f "${LEGACY_PLIST}"
+fi
 
 cat <<EOF > "${PLIST_PATH}"
 <?xml version="1.0" encoding="UTF-8"?>

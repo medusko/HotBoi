@@ -1291,6 +1291,8 @@ class MainActivity : AppCompatActivity() {
 
         val cbBg = dialogView.findViewById<CheckBox>(R.id.cbBackgroundSync)
         val spInterval = dialogView.findViewById<Spinner>(R.id.spInterval)
+        val layoutCustomInterval = dialogView.findViewById<LinearLayout>(R.id.layoutCustomInterval)
+        val etCustomInterval = dialogView.findViewById<EditText>(R.id.etCustomInterval)
         val etThreshold = dialogView.findViewById<EditText>(R.id.etThreshold)
         val tvThresholdUnit = dialogView.findViewById<TextView>(R.id.tvThresholdUnit)
         val tvThresholdConverted = dialogView.findViewById<TextView>(R.id.tvThresholdConverted)
@@ -1550,14 +1552,39 @@ class MainActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        val intervalOptions = arrayOf("Every 15 minutes", "Every 30 minutes", "Every 1 hour (Recommended)", "Every 2 hours")
+        val intervalOptions = arrayOf(
+            "1 minute",
+            "5 minutes",
+            "10 minutes",
+            "15 minutes (Recommended)",
+            "30 minutes",
+            "Custom..."
+        )
         spInterval.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, intervalOptions)
 
-        when (prefs.getInt(SshCollector.KEY_BG_INTERVAL_MIN, 60)) {
-            15 -> spInterval.setSelection(0)
-            30 -> spInterval.setSelection(1)
-            120 -> spInterval.setSelection(3)
-            else -> spInterval.setSelection(2)
+        val savedInterval = prefs.getInt(SshCollector.KEY_BG_INTERVAL_MIN, SshCollector.DEFAULT_BG_INTERVAL_MIN)
+        when (savedInterval) {
+            1 -> spInterval.setSelection(0)
+            5 -> spInterval.setSelection(1)
+            10 -> spInterval.setSelection(2)
+            15 -> spInterval.setSelection(3)
+            30 -> spInterval.setSelection(4)
+            else -> {
+                spInterval.setSelection(5)
+                layoutCustomInterval.visibility = View.VISIBLE
+                etCustomInterval.setText(savedInterval.toString())
+            }
+        }
+
+        spInterval.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val isCustom = position == 5
+                layoutCustomInterval.visibility = if (isCustom) View.VISIBLE else View.GONE
+                if (isCustom && etCustomInterval.text.isNullOrBlank()) {
+                    etCustomInterval.setText(SshCollector.DEFAULT_BG_INTERVAL_MIN.toString())
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
         etHost.setText(prefs.getString(SshCollector.KEY_GATEWAY_HOST, SshCollector.DEFAULT_HOST))
@@ -1773,10 +1800,15 @@ class MainActivity : AppCompatActivity() {
             }
 
             val intervalMin = when (spInterval.selectedItemPosition) {
-                0 -> 15
-                1 -> 30
-                3 -> 120
-                else -> 60
+                0 -> 1
+                1 -> 5
+                2 -> 10
+                3 -> 15
+                4 -> 30
+                else -> {
+                    etCustomInterval.text.toString().trim().toIntOrNull()?.coerceIn(1, 1440)
+                        ?: SshCollector.DEFAULT_BG_INTERVAL_MIN
+                }
             }
 
             val chosenUnit = if (rbUnitFahrenheit.isChecked) SshCollector.UNIT_FAHRENHEIT else SshCollector.UNIT_CELSIUS

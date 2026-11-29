@@ -103,7 +103,9 @@ class SecurityAndOptimizationTest {
     fun widgetTemperatureFormatting_respectsCelsiusFahrenheitAndNullBounds() {
         assertEquals("43.1°C", HotBoiWidgetProvider.formatTemperature(43.08, useFahrenheit = false))
         assertEquals("109.5°F", HotBoiWidgetProvider.formatTemperature(43.08, useFahrenheit = true))
+        assertEquals("43.1°", HotBoiWidgetProvider.formatTemperatureValueOnly(43.08, useFahrenheit = false))
+        assertEquals("109.5°", HotBoiWidgetProvider.formatTemperatureValueOnly(43.08, useFahrenheit = true))
         assertEquals("--", HotBoiWidgetProvider.formatTemperature(null, useFahrenheit = false))
-        assertEquals("--", HotBoiWidgetProvider.formatTemperature(0.0, useFahrenheit = true))
+        assertEquals("--", HotBoiWidgetProvider.formatTemperatureValueOnly(0.0, useFahrenheit = true))
     }
 }

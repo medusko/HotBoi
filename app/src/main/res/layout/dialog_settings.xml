@@ -583,16 +583,17 @@
                 android:orientation="horizontal">
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_marginEnd="10dp"
                     android:text="Background Interval:"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
                 <FrameLayout
-                    android:layout_width="175dp"
+                    android:layout_width="0dp"
                     android:layout_height="40dp"
+                    android:layout_weight="1"
                     android:background="@drawable/badge_bg">
 
                     <Spinner
@@ -600,7 +601,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@android:color/transparent"
-                        android:paddingEnd="32dp" />
+                        android:paddingEnd="26dp" />
 
                     <ImageView
                         android:layout_width="18dp"
@@ -611,6 +612,47 @@
                         android:contentDescription="Dropdown"
                         app:tint="@color/text_secondary" />
                 </FrameLayout>
+            </LinearLayout>
+
+            <!-- Custom Background Interval Input Row (Shown when "Custom..." is selected) -->
+            <LinearLayout
+                android:id="@+id/layoutCustomInterval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Custom Interval:"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/etCustomInterval"
+                    android:layout_width="86dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/badge_bg"
+                    android:gravity="center"
+                    android:hint="15"
+                    android:importantForAutofill="no"
+                    android:inputType="number"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="minutes"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout

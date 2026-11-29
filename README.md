@@ -54,10 +54,9 @@ All updates and release notes are documented in [**CHANGELOG.md**](CHANGELOG.md)
 - **Min SDK**: `26` (Android 8.0)
 
 ```bash
-./gradlew testDebugUnitTest assembleRelease bundleRelease
+./gradlew testDebugUnitTest assembleRelease
 ```
 - **Release APK**: `app/build/outputs/apk/release/app-release.apk` (~4.6 MB minified)
-- **Play Store Bundle**: `app/build/outputs/bundle/release/app-release.aab`
 
 ---
 
