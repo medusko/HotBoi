@@ -858,7 +858,7 @@ class MainActivity : AppCompatActivity() {
             typeface = Typeface.DEFAULT_BOLD
         })
         identityTitleRow.addView(TextView(this).apply {
-            text = "RC3"
+            text = "v${BuildConfig.VERSION_NAME}"
             setTextColor(tc.amber)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             typeface = Typeface.DEFAULT_BOLD
@@ -901,7 +901,7 @@ class MainActivity : AppCompatActivity() {
         })
 
         scrollContent.addView(TextView(this).apply {
-            text = "Release Candidate 3 & What's New"
+            text = "What's New in v${BuildConfig.VERSION_NAME}"
             setTextColor(tc.cyan)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
             typeface = Typeface.DEFAULT_BOLD

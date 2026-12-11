@@ -4,25 +4,20 @@
 
 ---
 
-## 🧪 Google Play Closed Testing (Join the Beta)
+## 🚀 Production Release (Out of Beta Testing)
 
-- **Google Group:** https://groups.google.com/g/medusko-app-testers
-- **Web Link (Join test):** https://play.google.com/apps/testing/com.medusko.hotboi
-- **Android Link (Download):** https://play.google.com/store/apps/details?id=com.medusko.hotboi
+HotBoi has completed closed beta testing and graduated to its first stable production release (**v1.1.0**):
 
-### Instructions:
-1. Join the **Medusko App Testers** Google Group above using your Google account.
-2. Click the Web link to opt-in ("Become a tester").
-3. Download **HotBoi** from the Android Play Store link.
-4. Keep the app installed for 14 days to help complete closed testing!
+- **Google Play Store:** https://play.google.com/store/apps/details?id=com.medusko.hotboi *(Production release rollout)*
+- **GitHub Releases (Direct APK):** https://github.com/medusko/HotBoi/releases
 
 ---
 
-## 📥 Downloads (Release Candidate 3)
+## 📥 Downloads (v1.1.0 Production)
 
 All updates and release notes are documented in [**CHANGELOG.md**](CHANGELOG.md):
 
-- 📱 **[Download Latest HotBoi Release (`v1.0.2-RC3`)](https://github.com/medusko/HotBoi/releases)** *(4.6 MB R8 full-mode minified APK, Medusko Home Screen Thermal Widget, pooled POSIX SSH engine, Cobalt & Warm Linen/Obsidian design parity with Keyboardy & Lagatron)*
+- 📱 **[Download Latest HotBoi Release (`v1.1.0`)](https://github.com/medusko/HotBoi/releases/tag/v1.1.0)** *(4.6 MB R8 full-mode minified APK, Medusko Home Screen Thermal Widget, pooled POSIX SSH engine, Cobalt & Warm Linen/Obsidian design parity with Keyboardy & Lagatron)*
 - 📋 **[View Full Changelog & Release Notes](CHANGELOG.md)**
 
 ---

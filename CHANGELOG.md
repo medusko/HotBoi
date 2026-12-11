@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.1.0] - 2026-12-11
+
+### 🚀 Production Release (Out of Beta Testing)
+HotBoi graduates from closed beta testing to its first stable production release (**v1.1.0**, Build 9), consolidating all RC3 architecture, UI, security, and widget upgrades:
+- **Medusko Home Screen Thermal Widget**: Resizable `4x2` Day/Night widget with a spacious 2x2 KPI grid (Optic Temp, CPU 0 Temp, Rx Power dBm, Ping Latency), emerald green live link/PLOAM status pill, 1-tap refresh with inline spinner, and 1-tap pinning from Settings.
+- **Flexible Background Polling (`1m` to Custom)**: Configurable `1m`, `5m`, `10m`, `15m`, `30m`, and custom minute intervals with high-priority thermal trip alerts.
+- **Pooled SSH Engine & Pure POSIX `/bin/sh` Probe**: ~150 ms zero-Python telemetry polling compatible with UniFi, MikroTik, OpenWrt, BusyBox, EdgeOS, and Linux gateways.
+- **Security & Performance Hardening**: Fail-closed AES-256-GCM Hardware Keystore encryption, strict `0600` TOFU SSH host-key verification with Reset Host Keys control, WAN HTTPS enforcement, O(1) append-only JSONL history, and R8 full-mode optimization (~4.6 MB APK).
+- **Production Release Polish**: Replaced beta/RC3 badges in the About dialog with dynamic version headers, updated GitHub release automation for stable production tags, and finalized Play Store release bundle packaging.
+
+---
+
 ## [v1.0.2-RC3] - 2026-11-28
 
 ### 🌟 Release Candidate 3 Highlights
