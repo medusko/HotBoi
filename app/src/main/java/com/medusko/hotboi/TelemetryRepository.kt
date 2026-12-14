@@ -50,6 +50,7 @@ object TelemetryRepository {
             cacheKey == SshCollector.MODE_WIN_SERVER -> "windows_server_history.json"
             cacheKey == SshCollector.MODE_LINUX_SERVER -> "linux_server_history.json"
             cacheKey == SshCollector.MODE_SERVER -> "remote_server_history.json"
+            cacheKey == SshCollector.MODE_DEMO -> "demo_history.json"
             cacheKey == SshCollector.MODE_OFFLINE -> "offline_history.json"
             cacheKey.startsWith("${SshCollector.MODE_SSH}_") -> {
                 val iface = cacheKey.removePrefix("${SshCollector.MODE_SSH}_")
@@ -134,6 +135,9 @@ object TelemetryRepository {
 
         if (loadedList.isEmpty() && mode == SshCollector.MODE_OFFLINE) {
             seedFromAssets(context, loadedList)
+            needsFullCompact = true
+        } else if (loadedList.isEmpty() && mode == SshCollector.MODE_DEMO) {
+            loadedList.addAll(DemoTelemetryGenerator.generateSeedHistory())
             needsFullCompact = true
         }
 
@@ -275,6 +279,7 @@ object TelemetryRepository {
             SshCollector.MODE_MAC_SERVER -> "macOS Server (BETA)"
             SshCollector.MODE_LINUX_SERVER -> "Linux Server (BETA)"
             SshCollector.MODE_SERVER -> "Remote Server (BETA)"
+            SshCollector.MODE_DEMO -> "Live Demo (Simulated)"
             SshCollector.MODE_OFFLINE -> "Offline (Cached)"
             else -> "Direct SSH"
         }
@@ -292,9 +297,12 @@ object TelemetryRepository {
             }
         }
 
+        val effectiveDeviceName = if (mode == SshCollector.MODE_DEMO) "Demo SFP+ Gateway" else deviceName
+        val effectivePortName = if (mode == SshCollector.MODE_DEMO) "Simulated XGS-PON (demo0)" else portName
+
         return mapOf(
-            "deviceName" to deviceName,
-            "portName" to portName,
+            "deviceName" to effectiveDeviceName,
+            "portName" to effectivePortName,
             "pingTarget" to pingTargetLabel,
             "mode" to mode,
             "sourceLabel" to sourceLabel,

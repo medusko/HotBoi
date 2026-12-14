@@ -95,6 +95,11 @@ class HotBoiWidgetProvider : AppWidgetProvider() {
                                 errBadge = "ERR"
                             }
                         }
+                        SshCollector.MODE_DEMO -> {
+                            val sample = DemoTelemetryGenerator.nextSample()
+                            TelemetryRepository.addSample(appCtx, sample, SshCollector.MODE_DEMO)
+                            NotificationHelper.checkThresholdAndAlert(appCtx, sample)
+                        }
                         else -> {
                             TelemetryRepository.initialize(appCtx, SshCollector.MODE_OFFLINE)
                         }
@@ -231,10 +236,12 @@ class HotBoiWidgetProvider : AppWidgetProvider() {
                 rv.setTextViewText(R.id.tvWidgetPing, pingText)
 
                 val isOffline = mode == SshCollector.MODE_OFFLINE
+                val isDemo = mode == SshCollector.MODE_DEMO
                 val badgeText = when {
                     isRefreshing -> "SYNC…"
                     statusOverride != null -> statusOverride
                     isOverThreshold -> "HOT!"
+                    isDemo -> "DEMO"
                     isOffline -> "CACHED"
                     sample.ploam.isNotBlank() -> sample.ploam
                     else -> "CONNECTED"
@@ -287,10 +294,12 @@ class HotBoiWidgetProvider : AppWidgetProvider() {
                 SshCollector.MODE_MAC_SERVER -> "macOS"
                 SshCollector.MODE_WIN_SERVER -> "Windows"
                 SshCollector.MODE_LINUX_SERVER -> "Linux"
+                SshCollector.MODE_DEMO -> "demo0"
                 SshCollector.MODE_OFFLINE -> "Offline"
                 else -> sfpIface
             }
-            rv.setTextViewText(R.id.tvWidgetFooterLeft, "$devName • $modeTag")
+            val footerDevice = if (mode == SshCollector.MODE_DEMO) "Demo SFP+ Gateway" else devName
+            rv.setTextViewText(R.id.tvWidgetFooterLeft, "$footerDevice • $modeTag")
             return rv
         }
     }

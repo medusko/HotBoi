@@ -37,12 +37,13 @@ data class DiscoveredPort(
 object SshCollector {
 
     const val PREFS_NAME = "hotboi_prefs"
-    const val KEY_COLLECTION_MODE = "collection_mode" // "ssh", "mac_server", "win_server", "linux_server", "offline"
+    const val KEY_COLLECTION_MODE = "collection_mode" // "ssh", "mac_server", "win_server", "linux_server", "demo", "offline"
     const val MODE_SSH = "ssh"
     const val MODE_MAC_SERVER = "mac_server"
     const val MODE_WIN_SERVER = "win_server"
     const val MODE_LINUX_SERVER = "linux_server"
     const val MODE_SERVER = "server"
+    const val MODE_DEMO = "demo"
     const val MODE_OFFLINE = "offline"
 
     const val KEY_TEMP_UNIT = "temp_unit" // "C" or "F"

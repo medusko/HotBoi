@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.1.1] - 2026-12-13
+
+### ✨ Live Demo Mode & Closed Testing Improvements
+- **Live Demo Mode (Simulated SFP+ Gateway)**:
+  - Added `DemoTelemetryGenerator` with 24 pre-seeded realistic historical samples and live 5-second simulated SFP+ optical temperature, dual-core CPU temperature, optical Rx/Tx power (dBm), laser bias current (mA), and ping latency updates.
+  - Added a 1-tap **Launch Live Demo Mode** card at the top of **Settings & Setup** and a **Live Demo Mode (Simulated SFP+ Gateway)** collection option so testers and users without an SFP+ gateway on hand can explore live charts, °C/°F switching, themes, and thermal alerts immediately.
+  - Wired Demo Mode across the **4x2 Medusko Home Screen Thermal Widget** (`DEMO` emerald badge + 1-tap refresh), background `ThermalWorker`, and top-bar status pill.
+- **Unit Tests**: Added unit test coverage for `DemoTelemetryGenerator` history seeding and live sample bounds.
+
+---
+
 ## [v1.1.0] - 2026-12-11
 
 ### 🚀 Production Release (Out of Beta Testing)

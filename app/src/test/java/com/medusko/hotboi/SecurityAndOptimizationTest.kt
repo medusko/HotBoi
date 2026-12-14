@@ -108,4 +108,25 @@ class SecurityAndOptimizationTest {
         assertEquals("--", HotBoiWidgetProvider.formatTemperature(null, useFahrenheit = false))
         assertEquals("--", HotBoiWidgetProvider.formatTemperatureValueOnly(0.0, useFahrenheit = true))
     }
+
+    @Test
+    fun demoTelemetryGenerator_producesRealisticSeedHistoryAndLiveSamples() {
+        val history = DemoTelemetryGenerator.generateSeedHistory(count = 24)
+        assertEquals(24, history.size)
+        for (sample in history) {
+            assertTrue(sample.opticTemp in 40.0..60.0)
+            assertTrue(sample.cpu0Temp in 50.0..75.0)
+            assertTrue(sample.cpu1Temp in 48.0..75.0)
+            assertTrue(sample.rxPower in -25.0..-19.0)
+            assertTrue(sample.txPower in 3.0..5.5)
+            assertTrue(sample.biasMa in 15.0..25.0)
+            assertTrue(sample.pingMs in 3.0..20.0)
+            assertEquals("State O5.1 (Connected)", sample.ploam)
+        }
+
+        val live = DemoTelemetryGenerator.nextSample()
+        assertTrue(live.opticTemp in 40.0..60.0)
+        assertTrue(live.cpu0Temp in 50.0..75.0)
+        assertTrue(live.timestamp.length == 19)
+    }
 }

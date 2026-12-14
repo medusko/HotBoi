@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity() {
         private const val ASSET_ORIGIN = "https://appassets.androidplatform.net"
         private const val LOCAL_DASHBOARD_URL = "$ASSET_ORIGIN/assets/dashboard.html"
         private const val AUTO_REFRESH_INTERVAL_MS = 60_000L
+        private const val DEMO_AUTO_REFRESH_INTERVAL_MS = 5_000L
         private const val KEY_FIRST_LAUNCH = "first_launch_done"
     }
 
@@ -106,6 +107,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    private fun currentAutoRefreshIntervalMs(): Long {
+        val mode = prefs.getString(SshCollector.KEY_COLLECTION_MODE, SshCollector.MODE_SSH) ?: SshCollector.MODE_SSH
+        return if (mode == SshCollector.MODE_DEMO) DEMO_AUTO_REFRESH_INTERVAL_MS else AUTO_REFRESH_INTERVAL_MS
+    }
+
+    private fun restartForegroundAutoRefresh() {
+        refreshHandler.removeCallbacks(autoRefreshRunnable)
+        refreshHandler.postDelayed(autoRefreshRunnable, currentAutoRefreshIntervalMs())
+    }
+
     private val autoRefreshRunnable = object : Runnable {
         override fun run() {
             val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
@@ -113,7 +124,7 @@ class MainActivity : AppCompatActivity() {
             if (isScreenActive) {
                 triggerDataRefresh(isSilent = true)
             }
-            refreshHandler.postDelayed(this, AUTO_REFRESH_INTERVAL_MS)
+            refreshHandler.postDelayed(this, currentAutoRefreshIntervalMs())
         }
     }
 
@@ -320,6 +331,7 @@ class MainActivity : AppCompatActivity() {
         val brandBlue: Int,
         val cobaltBlue: Int,
         val cyan: Int,
+        val green: Int,
         val amber: Int,
         val alertRed: Int,
         val textPrimary: Int,
@@ -338,6 +350,7 @@ class MainActivity : AppCompatActivity() {
                 brandBlue = Color.parseColor("#60A5FA"),
                 cobaltBlue = Color.parseColor("#2E6BD9"),
                 cyan = Color.parseColor("#60A5FA"),
+                green = Color.parseColor("#34D399"),
                 amber = Color.parseColor("#FBBF24"),
                 alertRed = Color.parseColor("#FF5252"),
                 textPrimary = Color.parseColor("#F1F3F8"),
@@ -353,6 +366,7 @@ class MainActivity : AppCompatActivity() {
                 brandBlue = Color.parseColor("#2E6BD9"),
                 cobaltBlue = Color.parseColor("#2E6BD9"),
                 cyan = Color.parseColor("#2E6BD9"),
+                green = Color.parseColor("#065F46"),
                 amber = Color.parseColor("#B45309"),
                 alertRed = Color.parseColor("#DC2626"),
                 textPrimary = Color.parseColor("#1E1A16"),
@@ -463,7 +477,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateStatusBadgeForMode() {
         val tc = getActiveThemeColors()
         val mode = prefs.getString(SshCollector.KEY_COLLECTION_MODE, SshCollector.MODE_SSH) ?: SshCollector.MODE_SSH
-        if (binding.btnErrorLog.visibility == View.VISIBLE && mode != SshCollector.MODE_OFFLINE) {
+        if (binding.btnErrorLog.visibility == View.VISIBLE && mode != SshCollector.MODE_OFFLINE && mode != SshCollector.MODE_DEMO) {
             val currentLabel = binding.tvStatus.text?.toString().orEmpty()
             val errLabel = if (currentLabel.startsWith("Error") || currentLabel.startsWith("No Module")) currentLabel else "Error"
             setStatusBadgeContent(errLabel, R.drawable.ic_warning, tc.alertRed)
@@ -479,6 +493,7 @@ class MainActivity : AppCompatActivity() {
             SshCollector.MODE_WIN_SERVER -> setStatusBadgeContent("Windows", R.drawable.ic_os_windows, tc.brandBlue)
             SshCollector.MODE_LINUX_SERVER -> setStatusBadgeContent("Linux", R.drawable.ic_os_linux, tc.brandBlue)
             SshCollector.MODE_SERVER -> setStatusBadgeContent("Server", R.drawable.ic_mode_server, tc.brandBlue)
+            SshCollector.MODE_DEMO -> setStatusBadgeContent("Demo", R.drawable.ic_radar, tc.green)
             else -> setStatusBadgeContent("Offline", R.drawable.ic_mode_offline, tc.textSecondary)
         }
     }
@@ -685,6 +700,23 @@ class MainActivity : AppCompatActivity() {
                                 showErrorDetailsDialog()
                             }
                         }
+                    }
+                }
+            }
+
+            SshCollector.MODE_DEMO -> {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    TelemetryRepository.initialize(this@MainActivity, SshCollector.MODE_DEMO)
+                    val sample = DemoTelemetryGenerator.nextSample()
+                    TelemetryRepository.addSample(this@MainActivity, sample, SshCollector.MODE_DEMO)
+                    withContext(Dispatchers.Main) {
+                        binding.progressBar.visibility = View.GONE
+                        binding.swipeRefresh.isRefreshing = false
+                        binding.btnErrorLog.visibility = View.GONE
+                        pushSampleUpdateToWebView(sample, SshCollector.MODE_DEMO)
+                        NotificationHelper.checkThresholdAndAlert(this@MainActivity, sample)
+                        HotBoiWidgetProvider.updateAllWidgets(this@MainActivity)
+                        setStatusBadgeContent("Demo", R.drawable.ic_radar, getActiveThemeColors().green)
                     }
                 }
             }
@@ -1115,6 +1147,7 @@ class MainActivity : AppCompatActivity() {
                 val url = prefs.getString(SshCollector.KEY_LINUX_SERVER_URL, SshCollector.DEFAULT_LINUX_SERVER_URL)
                 Pair("Active System: Linux Server ($url)", R.drawable.ic_os_linux)
             }
+            SshCollector.MODE_DEMO -> Pair("Active System: Live Demo Mode (Simulated SFP+ Gateway)", R.drawable.ic_radar)
             SshCollector.MODE_OFFLINE -> Pair("Active System: Offline Cache Mode", R.drawable.ic_mode_offline)
             else -> {
                 val host = prefs.getString(SshCollector.KEY_GATEWAY_HOST, SshCollector.DEFAULT_HOST)
@@ -1261,11 +1294,14 @@ class MainActivity : AppCompatActivity() {
         val etCustomSfp = dialogView.findViewById<EditText>(R.id.etCustomSfp)
         val btnScanPorts = dialogView.findViewById<Button>(R.id.btnScanPorts)
 
+        val btnQuickStartDemo = dialogView.findViewById<Button>(R.id.btnQuickStartDemo)
+
         val rgMode = dialogView.findViewById<RadioGroup>(R.id.rgCollectionMethod)
         val rbSsh = dialogView.findViewById<RadioButton>(R.id.rbModeDirectSsh)
         val rbMacServer = dialogView.findViewById<RadioButton>(R.id.rbModeMacServer)
         val rbWinServer = dialogView.findViewById<RadioButton>(R.id.rbModeWinServer)
         val rbLinuxServer = dialogView.findViewById<RadioButton>(R.id.rbModeLinuxServer)
+        val rbDemo = dialogView.findViewById<RadioButton>(R.id.rbModeDemo)
         val rbOffline = dialogView.findViewById<RadioButton>(R.id.rbModeOffline)
 
         val sectionSsh = dialogView.findViewById<LinearLayout>(R.id.sectionSshSettings)
@@ -1478,6 +1514,11 @@ class MainActivity : AppCompatActivity() {
                     linuxUrlDraft
                 )
             }
+            SshCollector.MODE_DEMO -> {
+                rbDemo.isChecked = true
+                sectionSsh.visibility = View.GONE
+                sectionServer.visibility = View.GONE
+            }
             SshCollector.MODE_OFFLINE -> {
                 rbOffline.isChecked = true
                 sectionSsh.visibility = View.GONE
@@ -1522,7 +1563,7 @@ class MainActivity : AppCompatActivity() {
                         linuxUrlDraft
                     )
                 }
-                R.id.rbModeOffline -> {
+                R.id.rbModeDemo, R.id.rbModeOffline -> {
                     activeServerModeInDialog = null
                     sectionSsh.visibility = View.GONE
                     sectionServer.visibility = View.GONE
@@ -1738,6 +1779,7 @@ class MainActivity : AppCompatActivity() {
                 rbMacServer.isChecked -> SshCollector.MODE_MAC_SERVER
                 rbWinServer.isChecked -> SshCollector.MODE_WIN_SERVER
                 rbLinuxServer.isChecked -> SshCollector.MODE_LINUX_SERVER
+                rbDemo.isChecked -> SshCollector.MODE_DEMO
                 rbOffline.isChecked -> SshCollector.MODE_OFFLINE
                 else -> SshCollector.MODE_SSH
             }
@@ -1858,6 +1900,7 @@ class MainActivity : AppCompatActivity() {
             loadedCacheKey = null
             updateUnitButtonLabel()
             updateStatusBadgeForMode()
+            restartForegroundAutoRefresh()
             HotBoiApp.rescheduleBackgroundWork(this)
 
             if (oldTheme != chosenTheme) {
@@ -1876,6 +1919,25 @@ class MainActivity : AppCompatActivity() {
             injectTelemetryIntoWebView()
             HotBoiWidgetProvider.updateAllWidgets(this)
             triggerDataRefresh(isSilent = false)
+        }
+
+        btnQuickStartDemo.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            prefs.edit {
+                putString(SshCollector.KEY_COLLECTION_MODE, SshCollector.MODE_DEMO)
+            }
+            SshCollector.closePooledSession()
+            isShowingFirstLaunchDialog = false
+            hasPerformedInitialRefresh = true
+            loadedCacheKey = null
+            binding.btnErrorLog.visibility = View.GONE
+            updateStatusBadgeForMode()
+            restartForegroundAutoRefresh()
+            HotBoiApp.rescheduleBackgroundWork(this)
+            dialog.dismiss()
+            injectTelemetryIntoWebView()
+            triggerDataRefresh(isSilent = false)
+            Toast.makeText(this, "Live Demo Mode active (simulated SFP+ gateway)", Toast.LENGTH_SHORT).show()
         }
 
         btnSaveSettingsBottom.setOnClickListener {
@@ -1943,7 +2005,7 @@ class MainActivity : AppCompatActivity() {
         binding.webView.resumeTimers()
         updateUnitButtonLabel()
         applyNativeThemeColors()
-        refreshHandler.postDelayed(autoRefreshRunnable, AUTO_REFRESH_INTERVAL_MS)
+        refreshHandler.postDelayed(autoRefreshRunnable, currentAutoRefreshIntervalMs())
     }
 
     override fun onPause() {

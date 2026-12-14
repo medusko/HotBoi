@@ -25,6 +25,11 @@ class ThermalWorker(
                 NotificationHelper.checkThresholdAndAlert(context, sample)
                 HotBoiWidgetProvider.updateAllWidgets(context)
             }
+        } else if (mode == SshCollector.MODE_DEMO) {
+            val sample = DemoTelemetryGenerator.nextSample()
+            TelemetryRepository.addSample(context, sample, SshCollector.MODE_DEMO)
+            NotificationHelper.checkThresholdAndAlert(context, sample)
+            HotBoiWidgetProvider.updateAllWidgets(context)
         } else if (
             mode == SshCollector.MODE_MAC_SERVER ||
             mode == SshCollector.MODE_WIN_SERVER ||
