@@ -311,16 +311,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun isNightModeActive(): Boolean {
+    private fun getResolvedTheme(): String {
         val themeMode = prefs.getString(SshCollector.KEY_THEME_MODE, SshCollector.THEME_SYSTEM)
-        return when (themeMode) {
-            SshCollector.THEME_DARK -> true
-            SshCollector.THEME_LIGHT -> false
-            else -> {
-                val nightFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-                nightFlags == Configuration.UI_MODE_NIGHT_YES
-            }
-        }
+        val nightFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val isSystemNight = nightFlags == Configuration.UI_MODE_NIGHT_YES
+        return SshCollector.resolveEffectiveTheme(themeMode, isSystemNight)
+    }
+
+    private fun isNightModeActive(): Boolean {
+        return getResolvedTheme() != SshCollector.THEME_LIGHT
+    }
+
+    private fun isOledModeActive(): Boolean {
+        return getResolvedTheme() == SshCollector.THEME_OLED
     }
 
     private data class ThemeColors(
@@ -340,9 +343,23 @@ class MainActivity : AppCompatActivity() {
     )
 
     private fun getActiveThemeColors(): ThemeColors {
-        val isNight = isNightModeActive()
-        return if (isNight) {
-            ThemeColors(
+        return when (getResolvedTheme()) {
+            SshCollector.THEME_OLED -> ThemeColors(
+                bgMain = Color.parseColor("#000000"),
+                bgDark = Color.parseColor("#0D1016"),
+                cardBg = Color.parseColor("#000000"),
+                cardBorder = Color.parseColor("#384152"),
+                brandBlue = Color.parseColor("#60A5FA"),
+                cobaltBlue = Color.parseColor("#2E6BD9"),
+                cyan = Color.parseColor("#60A5FA"),
+                green = Color.parseColor("#34D399"),
+                amber = Color.parseColor("#FBBF24"),
+                alertRed = Color.parseColor("#FF5252"),
+                textPrimary = Color.parseColor("#F1F3F8"),
+                textSecondary = Color.parseColor("#B8C2D4"),
+                textMuted = Color.parseColor("#8B95A5")
+            )
+            SshCollector.THEME_DARK -> ThemeColors(
                 bgMain = Color.parseColor("#101216"),
                 bgDark = Color.parseColor("#222631"),
                 cardBg = Color.parseColor("#191C23"),
@@ -357,8 +374,7 @@ class MainActivity : AppCompatActivity() {
                 textSecondary = Color.parseColor("#B8C2D4"),
                 textMuted = Color.parseColor("#8B95A5")
             )
-        } else {
-            ThemeColors(
+            else -> ThemeColors(
                 bgMain = Color.parseColor("#F6F1E8"),
                 bgDark = Color.parseColor("#ECE5D9"),
                 cardBg = Color.parseColor("#FFFDF9"),
@@ -378,9 +394,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyNativeThemeColors() {
         val isNight = isNightModeActive()
+        val isOled = isOledModeActive()
         val tc = getActiveThemeColors()
         val density = resources.displayMetrics.density
         val strokePx = (1f * density).toInt().coerceAtLeast(1)
+        val pillFill = if (isOled) tc.bgDark else tc.cardBg
 
         @Suppress("DEPRECATION")
         window.statusBarColor = tc.bgMain
@@ -393,11 +411,14 @@ class MainActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = !isNight
         }
 
+        binding.rootLayout.setBackgroundColor(tc.bgMain)
+        binding.topBar.setBackgroundColor(tc.bgMain)
+        binding.adContainer.setBackgroundColor(tc.bgMain)
         binding.divider.setBackgroundColor(tc.cardBorder)
         binding.topBarDivider.setBackgroundColor(tc.cardBorder)
 
         binding.swipeRefresh.setColorSchemeColors(tc.brandBlue)
-        binding.swipeRefresh.setProgressBackgroundColorSchemeColor(tc.cardBg)
+        binding.swipeRefresh.setProgressBackgroundColorSchemeColor(pillFill)
 
         binding.tvAppTitle.setTextColor(tc.textPrimary)
         binding.btnUnitToggle.setTextColor(tc.brandBlue)
@@ -413,7 +434,7 @@ class MainActivity : AppCompatActivity() {
         )
         for (pill in pills) {
             pill.background = createRoundedDrawable(
-                fillColor = tc.cardBg,
+                fillColor = pillFill,
                 cornerRadiusPx = 12f * density,
                 strokeWidthPx = strokePx,
                 strokeColor = tc.cardBorder
@@ -421,7 +442,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.ivAboutIcon.setColorFilter(tc.textPrimary)
-        binding.ivThemeIcon.setColorFilter(tc.textPrimary)
         binding.ivRefreshIcon.setColorFilter(tc.textPrimary)
         binding.ivSettingsIcon.setColorFilter(tc.textPrimary)
 
@@ -430,29 +450,43 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateThemeIcon() {
-        val isNight = isNightModeActive()
-        binding.ivThemeIcon.setImageResource(
-            if (isNight) R.drawable.ic_dark_mode else R.drawable.ic_light_mode
-        )
+        val tc = getActiveThemeColors()
+        when (getResolvedTheme()) {
+            SshCollector.THEME_OLED -> {
+                binding.ivThemeIcon.setImageResource(R.drawable.ic_oled_mode)
+                binding.ivThemeIcon.setColorFilter(tc.brandBlue)
+            }
+            SshCollector.THEME_DARK -> {
+                binding.ivThemeIcon.setImageResource(R.drawable.ic_dark_mode)
+                binding.ivThemeIcon.setColorFilter(tc.textPrimary)
+            }
+            else -> {
+                binding.ivThemeIcon.setImageResource(R.drawable.ic_light_mode)
+                binding.ivThemeIcon.setColorFilter(tc.textPrimary)
+            }
+        }
     }
 
     private fun toggleTheme() {
-        val isNight = isNightModeActive()
-        val newTheme = if (isNight) SshCollector.THEME_LIGHT else SshCollector.THEME_DARK
+        val currentPref = prefs.getString(SshCollector.KEY_THEME_MODE, SshCollector.THEME_SYSTEM)
+        val nightFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val isSystemNight = nightFlags == Configuration.UI_MODE_NIGHT_YES
+        val newTheme = SshCollector.nextQuickToggleTheme(currentPref, isSystemNight)
         prefs.edit { putString(SshCollector.KEY_THEME_MODE, newTheme) }
 
         when (newTheme) {
             SshCollector.THEME_LIGHT -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-            SshCollector.THEME_DARK -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            SshCollector.THEME_DARK, SshCollector.THEME_OLED -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         }
         applyNativeThemeColors()
         updateWebViewDisplayPreferences()
         HotBoiWidgetProvider.updateAllWidgets(this)
-        Toast.makeText(
-            this,
-            if (newTheme == SshCollector.THEME_DARK) "Dark Mode activated" else "Light Mode activated",
-            Toast.LENGTH_SHORT
-        ).show()
+        val label = when (newTheme) {
+            SshCollector.THEME_OLED -> "Dark OLED Mode activated"
+            SshCollector.THEME_DARK -> "Dark Mode activated"
+            else -> "Light Mode activated"
+        }
+        Toast.makeText(this, label, Toast.LENGTH_SHORT).show()
     }
 
     private fun updateUnitButtonLabel() {
@@ -557,13 +591,17 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val unit = prefs.getString(SshCollector.KEY_TEMP_UNIT, SshCollector.UNIT_CELSIUS) ?: SshCollector.UNIT_CELSIUS
-        val isLight = !isNightModeActive()
+        val resolvedTheme = getResolvedTheme()
+        val isLight = resolvedTheme == SshCollector.THEME_LIGHT
+        val isOled = resolvedTheme == SshCollector.THEME_OLED
         val msg = JSONObject().apply {
             put("type", "prefs")
             put("tempUnit", unit)
             put("isLight", isLight)
+            put("isOled", isOled)
+            put("theme", resolvedTheme)
         }.toString()
-        postJsonMessageToWebView(msg, "window.applyDisplayPreferences('$unit', $isLight);")
+        postJsonMessageToWebView(msg, "window.applyDisplayPreferences('$unit', $isLight, $isOled);")
     }
 
     /**
@@ -959,12 +997,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         whatsNewBox.addView(TextView(this).apply {
-            text = "• Medusko Home Screen Thermal Widget with live Optic Temp, CPU Temp, Rx dBm, Ping & 1-tap refresh\n" +
-                "• Unified Medusko Cobalt Blue, Warm Gold, Dark Obsidian & Warm Linen palette matching Keyboardy & Lagatron\n" +
+            text = "• True Black Dark OLED Mode across main dashboard, charts, dialogs, and Home Screen Thermal Widget\n" +
+                "• Live Demo Mode with simulated SFP+ optical thermals, CPU telemetry, optical power, and ping latency\n" +
+                "• Medusko Home Screen Thermal Widget with live 2x2 KPI grid, link state pill, and 1-tap refresh\n" +
                 "• Pooled SSH session engine + pure POSIX shell probe (~150 ms polls, zero python3 gateway requirement)\n" +
                 "• Hardened TOFU SSH host-key pinning, fail-closed AES-256-GCM Keystore encryption & WAN HTTPS enforcement\n" +
-                "• Append-only JSONL storage + WebViewAssetLoader & WebMessageCompat O(1) incremental chart updates\n" +
-                "• R8 full-mode optimization & stripped PQC tables reducing release APK footprint to 4.6 MB"
+                "• Append-only JSONL storage + WebViewAssetLoader & WebMessageCompat O(1) incremental chart updates"
             setTextColor(tc.textPrimary)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
             setLineSpacing(dpToPx(3).toFloat(), 1f)
@@ -1089,7 +1127,7 @@ class MainActivity : AppCompatActivity() {
         })
 
         scrollContent.addView(TextView(this).apply {
-            text = "HotBoi v$vName (Build $vCode) • Release Candidate 3 • Built for Android 15 / Pixel\nDesigned & Engineered by Medusko"
+            text = "HotBoi v$vName (Build $vCode) • Production Release • Built for Android 15 / Pixel\nDesigned & Engineered by Medusko"
             setTextColor(tc.textSecondary)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
             typeface = Typeface.DEFAULT_BOLD
@@ -1117,6 +1155,7 @@ class MainActivity : AppCompatActivity() {
 
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_error_details, null)
         val diagCardContainer = dialogView.findViewById<LinearLayout>(R.id.diagCardContainer)
+        val svErrorConsole = dialogView.findViewById<ScrollView>(R.id.svErrorConsole)
         val tvActiveMode = dialogView.findViewById<TextView>(R.id.tvActiveSystemMode)
         val tvSummary = dialogView.findViewById<TextView>(R.id.tvErrorSummary)
         val tvDetails = dialogView.findViewById<TextView>(R.id.tvErrorDetails)
@@ -1129,6 +1168,12 @@ class MainActivity : AppCompatActivity() {
         diagCardContainer.background = createRoundedDrawable(
             fillColor = tc.cardBg,
             cornerRadiusPx = 20f * density,
+            strokeWidthPx = strokePx,
+            strokeColor = tc.cardBorder
+        )
+        svErrorConsole.background = createRoundedDrawable(
+            fillColor = if (isOledModeActive()) tc.bgDark else Color.parseColor("#0B0D11"),
+            cornerRadiusPx = 10f * density,
             strokeWidthPx = strokePx,
             strokeColor = tc.cardBorder
         )
@@ -1343,7 +1388,53 @@ class MainActivity : AppCompatActivity() {
         val rbThemeSystem = dialogView.findViewById<RadioButton>(R.id.rbThemeSystem)
         val rbThemeLight = dialogView.findViewById<RadioButton>(R.id.rbThemeLight)
         val rbThemeDark = dialogView.findViewById<RadioButton>(R.id.rbThemeDark)
+        val rbThemeOled = dialogView.findViewById<RadioButton>(R.id.rbThemeOled)
         val btnAddWidget = dialogView.findViewById<Button>(R.id.btnAddWidget)
+        val cardQuickStartDemo = dialogView.findViewById<LinearLayout>(R.id.cardQuickStartDemo)
+
+        val density = resources.displayMetrics.density
+        val strokePx = (1f * density).toInt().coerceAtLeast(1)
+        val isOledDialog = isOledModeActive()
+        val fieldFill = if (isOledDialog) tc.bgDark else tc.cardBg
+        dialogView.setBackgroundColor(tc.bgMain)
+        topSettingsBar.setBackgroundColor(tc.bgMain)
+        bottomSettingsBar.setBackgroundColor(tc.bgMain)
+
+        fun styleSettingsTree(node: View) {
+            if (node !is ViewGroup) {
+                val lpHeight = node.layoutParams?.height ?: 0
+                if (lpHeight in 1..dpToPx(2)) {
+                    node.setBackgroundColor(tc.cardBorder)
+                }
+                if (node is EditText) {
+                    node.background = createRoundedDrawable(
+                        fillColor = fieldFill,
+                        cornerRadiusPx = 12f * density,
+                        strokeWidthPx = strokePx,
+                        strokeColor = tc.cardBorder
+                    )
+                }
+                return
+            }
+            for (i in 0 until node.childCount) {
+                styleSettingsTree(node.getChildAt(i))
+            }
+        }
+        styleSettingsTree(dialogView)
+        val styledContainers = listOfNotNull(
+            cardQuickStartDemo,
+            spSfp.parent as? View,
+            spPing.parent as? View,
+            spInterval.parent as? View
+        )
+        for (box in styledContainers) {
+            box.background = createRoundedDrawable(
+                fillColor = fieldFill,
+                cornerRadiusPx = 12f * density,
+                strokeWidthPx = strokePx,
+                strokeColor = tc.cardBorder
+            )
+        }
 
         btnAddWidget.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -1699,6 +1790,7 @@ class MainActivity : AppCompatActivity() {
         when (prefs.getString(SshCollector.KEY_THEME_MODE, SshCollector.THEME_SYSTEM)) {
             SshCollector.THEME_LIGHT -> rbThemeLight.isChecked = true
             SshCollector.THEME_DARK -> rbThemeDark.isChecked = true
+            SshCollector.THEME_OLED -> rbThemeOled.isChecked = true
             else -> rbThemeSystem.isChecked = true
         }
 
@@ -1857,6 +1949,7 @@ class MainActivity : AppCompatActivity() {
             val chosenTheme = when {
                 rbThemeLight.isChecked -> SshCollector.THEME_LIGHT
                 rbThemeDark.isChecked -> SshCollector.THEME_DARK
+                rbThemeOled.isChecked -> SshCollector.THEME_OLED
                 else -> SshCollector.THEME_SYSTEM
             }
 
@@ -1906,7 +1999,7 @@ class MainActivity : AppCompatActivity() {
             if (oldTheme != chosenTheme) {
                 when (chosenTheme) {
                     SshCollector.THEME_LIGHT -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-                    SshCollector.THEME_DARK -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+                    SshCollector.THEME_DARK, SshCollector.THEME_OLED -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
                     else -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
                 }
                 applyNativeThemeColors()

@@ -894,6 +894,18 @@
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     app:buttonTint="@color/accent_blue" />
+
+                <RadioButton
+                    android:id="@+id/rbThemeOled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_oled_mode"
+                    android:drawablePadding="8dp"
+                    android:drawableTint="@color/accent_blue"
+                    android:text="Dark OLED Mode (Pure Black)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    app:buttonTint="@color/accent_blue" />
             </RadioGroup>
 
             <Button

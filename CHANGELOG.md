@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.2.0] - 2026-12-21
+
+### Dark OLED Mode & Repository Cleanup
+- **Dark OLED Mode (Pure Black `#000000`)**:
+  - Added a dedicated **Dark OLED Mode (Pure Black)** theme (`#000000` background and card surfaces, `#0D1016` elevated controls, `#384152` high-contrast slate borders) engineered for AMOLED and OLED panels across the native app chrome, Chart.js telemetry dashboard, About and Diagnostics dialogs, full-screen Settings, standalone Web collector dashboard, and the **4x2 Medusko Home Screen Thermal Widget**.
+  - Upgraded the top-bar theme pill to a 3-way quick cycle (**Light -> Dark -> Dark OLED -> Light**) with a custom crescent-and-stars OLED icon (`ic_oled_mode`) and added **Dark OLED Mode (Pure Black)** under **Settings -> Appearance & Units**.
+- **Repository & Release Housekeeping**:
+  - Pruned stale pre-release branches locally and on GitHub so `main` remains the single canonical production branch.
+  - Updated About dialog release notes and added unit tests covering theme resolution and 3-way theme cycling.
+
+---
+
 ## [v1.1.1] - 2026-12-13
 
 ### ✨ Live Demo Mode & Closed Testing Improvements

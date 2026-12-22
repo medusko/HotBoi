@@ -50,10 +50,29 @@ object SshCollector {
     const val UNIT_CELSIUS = "C"
     const val UNIT_FAHRENHEIT = "F"
 
-    const val KEY_THEME_MODE = "theme_mode" // "system", "light", "dark"
+    const val KEY_THEME_MODE = "theme_mode" // "system", "light", "dark", "oled"
     const val THEME_SYSTEM = "system"
     const val THEME_LIGHT = "light"
     const val THEME_DARK = "dark"
+    const val THEME_OLED = "oled"
+
+    fun resolveEffectiveTheme(themePref: String?, isSystemNight: Boolean): String {
+        return when (themePref) {
+            THEME_LIGHT -> THEME_LIGHT
+            THEME_DARK -> THEME_DARK
+            THEME_OLED -> THEME_OLED
+            else -> if (isSystemNight) THEME_DARK else THEME_LIGHT
+        }
+    }
+
+    fun nextQuickToggleTheme(themePref: String?, isSystemNight: Boolean): String {
+        return when (resolveEffectiveTheme(themePref, isSystemNight)) {
+            THEME_LIGHT -> THEME_DARK
+            THEME_DARK -> THEME_OLED
+            THEME_OLED -> THEME_LIGHT
+            else -> THEME_DARK
+        }
+    }
 
     const val KEY_GATEWAY_HOST = "gateway_host"
     const val KEY_GATEWAY_PORT = "gateway_port"

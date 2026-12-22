@@ -131,16 +131,14 @@ class HotBoiWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun isWidgetDarkMode(context: Context): Boolean {
+        internal fun resolveWidgetTheme(context: Context): String {
             val prefs = context.getSharedPreferences(SshCollector.PREFS_NAME, Context.MODE_PRIVATE)
-            return when (prefs.getString(SshCollector.KEY_THEME_MODE, SshCollector.THEME_SYSTEM)) {
-                SshCollector.THEME_DARK -> true
-                SshCollector.THEME_LIGHT -> false
-                else -> {
-                    val nightFlags = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-                    nightFlags == Configuration.UI_MODE_NIGHT_YES
-                }
-            }
+            val nightFlags = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            val isSystemNight = nightFlags == Configuration.UI_MODE_NIGHT_YES
+            return SshCollector.resolveEffectiveTheme(
+                prefs.getString(SshCollector.KEY_THEME_MODE, SshCollector.THEME_SYSTEM),
+                isSystemNight
+            )
         }
 
         private fun buildRemoteViews(
@@ -154,13 +152,23 @@ class HotBoiWidgetProvider : AppWidgetProvider() {
             val thresholdC = prefs.getFloat(SshCollector.KEY_ALERT_THRESHOLD, SshCollector.DEFAULT_ALERT_THRESHOLD.toFloat()).toDouble()
             val devName = prefs.getString(SshCollector.KEY_DEVICE_NAME, SshCollector.DEFAULT_DEVICE_NAME) ?: SshCollector.DEFAULT_DEVICE_NAME
             val sfpIface = prefs.getString(SshCollector.KEY_SFP_INTERFACE, SshCollector.DEFAULT_SFP_INTERFACE) ?: SshCollector.DEFAULT_SFP_INTERFACE
-            val isDark = isWidgetDarkMode(context)
+            val widgetTheme = resolveWidgetTheme(context)
+            val isOled = widgetTheme == SshCollector.THEME_OLED
+            val isDark = widgetTheme == SshCollector.THEME_DARK || isOled
 
             val sample = TelemetryRepository.getLatestSample(context, mode)
             val rv = RemoteViews(context.packageName, R.layout.widget_hotboi_thermal)
 
-            val cardBgRes = if (isDark) R.drawable.widget_card_bg_dark else R.drawable.widget_card_bg_light
-            val tileBgRes = if (isDark) R.drawable.widget_tile_bg_dark else R.drawable.widget_tile_bg_light
+            val cardBgRes = when {
+                isOled -> R.drawable.widget_card_bg_oled
+                isDark -> R.drawable.widget_card_bg_dark
+                else -> R.drawable.widget_card_bg_light
+            }
+            val tileBgRes = when {
+                isOled -> R.drawable.widget_tile_bg_oled
+                isDark -> R.drawable.widget_tile_bg_dark
+                else -> R.drawable.widget_tile_bg_light
+            }
             val greenPillRes = if (isDark) R.drawable.widget_status_pill_green_dark else R.drawable.widget_status_pill_green_light
 
             val blueColor = Color.parseColor(if (isDark) "#60A5FA" else "#2E6BD9")

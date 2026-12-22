@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Crescent moon with OLED star accents -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.5,3C6.81,3 3,6.81 3,11.5S6.81,20 11.5,20c3.93,0 7.23,-2.67 8.2,-6.3 -0.89,0.51 -1.92,0.8 -3.02,0.8 -3.37,0 -6.1,-2.73 -6.1,-6.1 0,-1.97 0.94,-3.72 2.39,-4.84C12.5,3.19 12.01,3 11.5,3z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19,2.5L19.65,4.35L21.5,5L19.65,5.65L19,7.5L18.35,5.65L16.5,5L18.35,4.35Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M15,6.4L15.42,7.58L16.6,8L15.42,8.42L15,9.6L14.58,8.42L13.4,8L14.58,7.58Z" />
+</vector>

@@ -129,4 +129,22 @@ class SecurityAndOptimizationTest {
         assertTrue(live.cpu0Temp in 50.0..75.0)
         assertTrue(live.timestamp.length == 19)
     }
+
+    @Test
+    fun themeModeResolutionAndQuickToggleCycle_supportsLightDarkAndDarkOled() {
+        assertEquals(SshCollector.THEME_LIGHT, SshCollector.resolveEffectiveTheme(SshCollector.THEME_LIGHT, isSystemNight = true))
+        assertEquals(SshCollector.THEME_DARK, SshCollector.resolveEffectiveTheme(SshCollector.THEME_DARK, isSystemNight = false))
+        assertEquals(SshCollector.THEME_OLED, SshCollector.resolveEffectiveTheme(SshCollector.THEME_OLED, isSystemNight = false))
+        assertEquals(SshCollector.THEME_OLED, SshCollector.resolveEffectiveTheme(SshCollector.THEME_OLED, isSystemNight = true))
+        assertEquals(SshCollector.THEME_LIGHT, SshCollector.resolveEffectiveTheme(SshCollector.THEME_SYSTEM, isSystemNight = false))
+        assertEquals(SshCollector.THEME_DARK, SshCollector.resolveEffectiveTheme(SshCollector.THEME_SYSTEM, isSystemNight = true))
+        assertEquals(SshCollector.THEME_DARK, SshCollector.resolveEffectiveTheme(null, isSystemNight = true))
+
+        // 3-way top-bar quick cycle: Light -> Dark -> Dark OLED -> Light
+        assertEquals(SshCollector.THEME_DARK, SshCollector.nextQuickToggleTheme(SshCollector.THEME_LIGHT, isSystemNight = false))
+        assertEquals(SshCollector.THEME_OLED, SshCollector.nextQuickToggleTheme(SshCollector.THEME_DARK, isSystemNight = true))
+        assertEquals(SshCollector.THEME_LIGHT, SshCollector.nextQuickToggleTheme(SshCollector.THEME_OLED, isSystemNight = true))
+        assertEquals(SshCollector.THEME_DARK, SshCollector.nextQuickToggleTheme(SshCollector.THEME_SYSTEM, isSystemNight = false))
+        assertEquals(SshCollector.THEME_OLED, SshCollector.nextQuickToggleTheme(SshCollector.THEME_SYSTEM, isSystemNight = true))
+    }
 }

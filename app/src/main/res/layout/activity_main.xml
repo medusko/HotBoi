@@ -144,7 +144,7 @@
                 app:tint="@color/text_primary" />
         </FrameLayout>
 
-        <!-- Quick Theme Toggle Pill (Current state: Sun in Light, Moon in Dark) -->
+        <!-- Quick Theme Toggle Pill (Cycles Light, Dark, and Dark OLED) -->
         <FrameLayout
             android:id="@+id/btnThemeToggle"
             android:layout_width="32dp"
@@ -153,7 +153,7 @@
             android:background="@drawable/badge_bg"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Toggle Light/Dark Theme">
+            android:contentDescription="Cycle Light, Dark, and Dark OLED Theme">
             <ImageView
                 android:id="@+id/ivThemeIcon"
                 android:layout_width="16dp"

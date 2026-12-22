@@ -288,14 +288,11 @@ object TelemetryRepository {
         val thresholdC = prefs.getFloat(SshCollector.KEY_ALERT_THRESHOLD, SshCollector.DEFAULT_ALERT_THRESHOLD.toFloat()).toDouble()
         val themeMode = prefs.getString(SshCollector.KEY_THEME_MODE, SshCollector.THEME_SYSTEM) ?: SshCollector.THEME_SYSTEM
 
-        val isLight = when (themeMode) {
-            SshCollector.THEME_LIGHT -> true
-            SshCollector.THEME_DARK -> false
-            else -> {
-                val nightModeFlags = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-                nightModeFlags != Configuration.UI_MODE_NIGHT_YES
-            }
-        }
+        val nightModeFlags = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val isSystemNight = nightModeFlags == Configuration.UI_MODE_NIGHT_YES
+        val effectiveTheme = SshCollector.resolveEffectiveTheme(themeMode, isSystemNight)
+        val isLight = effectiveTheme == SshCollector.THEME_LIGHT
+        val isOled = effectiveTheme == SshCollector.THEME_OLED
 
         val effectiveDeviceName = if (mode == SshCollector.MODE_DEMO) "Demo SFP+ Gateway" else deviceName
         val effectivePortName = if (mode == SshCollector.MODE_DEMO) "Simulated XGS-PON (demo0)" else portName
@@ -308,7 +305,9 @@ object TelemetryRepository {
             "sourceLabel" to sourceLabel,
             "tempUnit" to tempUnit,
             "threshold" to thresholdC,
-            "isLight" to isLight
+            "isLight" to isLight,
+            "isOled" to isOled,
+            "theme" to effectiveTheme
         )
     }
 
