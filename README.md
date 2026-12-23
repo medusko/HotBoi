@@ -36,7 +36,7 @@
 
 ## Live Links
 
-- **Releases (v1.2.0):** [github.com/medusko/HotBoi/releases/tag/v1.2.0](https://github.com/medusko/HotBoi/releases/tag/v1.2.0)
+- **Releases (v1.2.1):** [github.com/medusko/HotBoi/releases/tag/v1.2.1](https://github.com/medusko/HotBoi/releases/tag/v1.2.1)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 - **Privacy Policy:** [medusko.github.io/privacy/#hotboi](https://medusko.github.io/privacy/#hotboi)
 - **Google Play Closed Testing (Web Opt-In):** [play.google.com/apps/testing/com.medusko.hotboi](https://play.google.com/apps/testing/com.medusko.hotboi)
@@ -50,7 +50,7 @@
 3. Download **HotBoi** from the Android Play Store link and keep it installed for 14 days.
 4. No SFP+ router on hand? Tap **Try Live Demo** in Setup to explore simulated optical and CPU telemetry, charts, and the Home Screen widget.
 
-## Features (v1.2.0)
+## Features (v1.2.1)
 
 1. **Pooled On-Device SSH Telemetry Engine (`Zero Python Dependency`):**
    - Connects directly from your Android phone over SSH (`Ed25519`, `RSA`, or password) via `JSch` + `BouncyCastle` with strict `0600` TOFU `ssh_known_hosts` fingerprint pinning.

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.2.1] - 2026-12-22
+
+### Android 15+ Edge-to-Edge Compliance & Inset Hardening
+- **Backward-Compatible Edge-to-Edge Display**:
+  - Migrated `MainActivity` to `enableEdgeToEdge()` (`SystemBarStyle.dark` and `SystemBarStyle.light` with transparent system bars) and migrated the full-screen Settings dialog to `WindowCompat.enableEdgeToEdge()` for consistent edge-to-edge rendering and icon contrast across Android 8.0 through Android 16+.
+  - Removed deprecated Android 15 window and theme parameters (`android:statusBarColor`, `android:navigationBarColor`, `Window.setStatusBarColor`, `Window.setNavigationBarColor`, and `SOFT_INPUT_ADJUST_RESIZE`).
+- **System Bar, Cutout, WebView, and IME Insets**:
+  - Applied combined `systemBars()` and `displayCutout()` insets across the top bar, collapsible AdMob container, and `viewport-fit=cover` WebView dashboard, and replaced legacy dialog keyboard resizing with `WindowInsetsCompat.Type.ime()` inset handling.
+  - Updated modal dialog sizing to `WindowManager.currentWindowMetrics` safe bounds and refreshed `androidx.activity`, `androidx.core`, `androidx.appcompat`, `com.google.android.material`, `play-services-ads`, and Kotlin dependencies.
+
+---
+
 ## [v1.2.0] - 2026-12-21
 
 ### Dark OLED Mode & Repository Cleanup

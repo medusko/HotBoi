@@ -1067,7 +1067,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         whatsNewBox.addView(TextView(this).apply {
-            text = "• True Black Dark OLED Mode across main dashboard, charts, dialogs, and Home Screen Thermal Widget\n" +
+            text = "• Full Android 15 / 16 edge-to-edge system bars, display cutout safe areas, and IME keyboard inset handling\n" +
+                "• True Black Dark OLED Mode across main dashboard, charts, dialogs, and Home Screen Thermal Widget\n" +
                 "• Live Demo Mode with simulated SFP+ optical thermals, CPU telemetry, optical power, and ping latency\n" +
                 "• Medusko Home Screen Thermal Widget with live 2x2 KPI grid, link state pill, and 1-tap refresh\n" +
                 "• Pooled SSH session engine + pure POSIX shell probe (~150 ms polls, zero python3 gateway requirement)\n" +
