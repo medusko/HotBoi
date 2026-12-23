@@ -33,7 +33,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
-import android.view.WindowManager
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -45,6 +44,7 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -54,6 +54,8 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -91,6 +93,9 @@ class MainActivity : AppCompatActivity() {
     private var hasPromptedPingMismatch = false
     private var hasPerformedInitialRefresh = false
     private var isShowingFirstLaunchDialog = false
+    private var lastWebSafeBottomCssPx = 0
+    private var lastWebSafeLeftCssPx = 0
+    private var lastWebSafeRightCssPx = 0
 
     companion object {
         private const val ASSET_ORIGIN = "https://appassets.androidplatform.net"
@@ -130,10 +135,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        prefs = getSharedPreferences(SshCollector.PREFS_NAME, Context.MODE_PRIVATE)
+        applyEdgeToEdgeSystemBars()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        prefs = getSharedPreferences(SshCollector.PREFS_NAME, Context.MODE_PRIVATE)
         assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
@@ -174,22 +180,70 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyEdgeToEdgeSystemBars() {
+        val isNight = isNightModeActive()
+        val barStyle = if (isNight) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(
+            statusBarStyle = barStyle,
+            navigationBarStyle = barStyle
+        )
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !isNight
+            isAppearanceLightNavigationBars = !isNight
+        }
+    }
+
+    private fun pushSafeAreaInsetsToWebView() {
+        if (!isPageLoaded || isFinishing || isDestroyed) return
+        val msg = JSONObject().apply {
+            put("type", "insets")
+            put("bottom", lastWebSafeBottomCssPx)
+            put("left", lastWebSafeLeftCssPx)
+            put("right", lastWebSafeRightCssPx)
+        }.toString()
+        postJsonMessageToWebView(
+            msg,
+            "window.applySafeAreaInsets && window.applySafeAreaInsets($lastWebSafeBottomCssPx, $lastWebSafeLeftCssPx, $lastWebSafeRightCssPx);"
+        )
+    }
+
     private fun setupWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { _, insets ->
-            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars())
-            val navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            val displayCutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
-
-            val topInset = maxOf(statusBar.top, displayCutout.top)
+            val safeInsets = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
 
             binding.topBar.updatePadding(
-                top = topInset + 4,
-                left = maxOf(dpToPx(12), statusBar.left),
-                right = maxOf(dpToPx(12), statusBar.right)
+                top = safeInsets.top + dpToPx(8),
+                bottom = dpToPx(8),
+                left = safeInsets.left + dpToPx(12),
+                right = safeInsets.right + dpToPx(12)
             )
-            binding.webView.updatePadding(
-                bottom = navBar.bottom
+            binding.adContainer.updatePadding(
+                left = safeInsets.left,
+                right = safeInsets.right,
+                bottom = safeInsets.bottom
             )
+
+            val density = resources.displayMetrics.density.coerceAtLeast(1f)
+            val adAbsorbsBottom = binding.adContainer.visibility == View.VISIBLE
+            val webBottomPx = if (adAbsorbsBottom) 0 else (safeInsets.bottom / density).toInt()
+            val webLeftPx = (safeInsets.left / density).toInt()
+            val webRightPx = (safeInsets.right / density).toInt()
+            if (
+                webBottomPx != lastWebSafeBottomCssPx ||
+                webLeftPx != lastWebSafeLeftCssPx ||
+                webRightPx != lastWebSafeRightCssPx
+            ) {
+                lastWebSafeBottomCssPx = webBottomPx
+                lastWebSafeLeftCssPx = webLeftPx
+                lastWebSafeRightCssPx = webRightPx
+                pushSafeAreaInsetsToWebView()
+            }
             insets
         }
     }
@@ -258,6 +312,7 @@ class MainActivity : AppCompatActivity() {
                 binding.swipeRefresh.isRefreshing = false
                 binding.progressBar.visibility = View.GONE
 
+                pushSafeAreaInsetsToWebView()
                 injectTelemetryIntoWebView()
 
                 if (!hasPerformedInitialRefresh && !isShowingFirstLaunchDialog) {
@@ -392,24 +447,39 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun computeSafeDialogDimensions(
+        widthFraction: Float,
+        maxHeightFraction: Float? = null
+    ): Pair<Int, Int> {
+        val (usableWidth, usableHeight) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val metrics = windowManager.currentWindowMetrics
+            val sysInsets = metrics.windowInsets.getInsetsIgnoringVisibility(
+                android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout()
+            )
+            val w = (metrics.bounds.width() - sysInsets.left - sysInsets.right).coerceAtLeast(dpToPx(280))
+            val h = (metrics.bounds.height() - sysInsets.top - sysInsets.bottom).coerceAtLeast(dpToPx(240))
+            Pair(w, h)
+        } else {
+            Pair(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels)
+        }
+        val targetWidth = (usableWidth * widthFraction).toInt()
+        val targetHeight = if (maxHeightFraction != null) {
+            (usableHeight * maxHeightFraction).toInt()
+        } else {
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+        return Pair(targetWidth, targetHeight)
+    }
+
     private fun applyNativeThemeColors() {
-        val isNight = isNightModeActive()
         val isOled = isOledModeActive()
         val tc = getActiveThemeColors()
         val density = resources.displayMetrics.density
         val strokePx = (1f * density).toInt().coerceAtLeast(1)
         val pillFill = if (isOled) tc.bgDark else tc.cardBg
 
-        @Suppress("DEPRECATION")
-        window.statusBarColor = tc.bgMain
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = tc.bgMain
+        applyEdgeToEdgeSystemBars()
         window.setBackgroundDrawable(ColorDrawable(tc.bgMain))
-
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !isNight
-            isAppearanceLightNavigationBars = !isNight
-        }
 
         binding.rootLayout.setBackgroundColor(tc.bgMain)
         binding.topBar.setBackgroundColor(tc.bgMain)
@@ -1143,8 +1213,7 @@ class MainActivity : AppCompatActivity() {
 
         dialog.setContentView(container)
         dialog.show()
-        val width = (resources.displayMetrics.widthPixels * 0.90f).toInt()
-        val maxHeight = (resources.displayMetrics.heightPixels * 0.82f).toInt()
+        val (width, maxHeight) = computeSafeDialogDimensions(widthFraction = 0.90f, maxHeightFraction = 0.85f)
         dialog.window?.setLayout(width, maxHeight)
     }
 
@@ -1260,8 +1329,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         dialog.show()
-        val width = (resources.displayMetrics.widthPixels * 0.90f).toInt()
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        val (width, height) = computeSafeDialogDimensions(widthFraction = 0.90f)
+        dialog.window?.setLayout(width, height)
     }
 
     private fun persistCredentialsSafely(
@@ -1294,16 +1363,11 @@ class MainActivity : AppCompatActivity() {
         dialog.setContentView(dialogView)
 
         val tc = getActiveThemeColors()
-        dialog.window?.apply {
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            setBackgroundDrawable(ColorDrawable(tc.bgMain))
-            @Suppress("DEPRECATION")
-            statusBarColor = tc.bgMain
-            @Suppress("DEPRECATION")
-            navigationBarColor = tc.bgMain
-            @Suppress("DEPRECATION")
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            WindowCompat.getInsetsController(this, decorView).apply {
+        dialog.window?.let { dialogWindow ->
+            WindowCompat.enableEdgeToEdge(dialogWindow)
+            dialogWindow.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            dialogWindow.setBackgroundDrawable(ColorDrawable(tc.bgMain))
+            WindowCompat.getInsetsController(dialogWindow, dialogWindow.decorView).apply {
                 val isNight = isNightModeActive()
                 isAppearanceLightStatusBars = !isNight
                 isAppearanceLightNavigationBars = !isNight
@@ -1311,23 +1375,33 @@ class MainActivity : AppCompatActivity() {
         }
 
         val topSettingsBar = dialogView.findViewById<LinearLayout>(R.id.topSettingsBar)
+        val settingsScrollView = dialogView.findViewById<ScrollView>(R.id.settingsScrollView)
         val bottomSettingsBar = dialogView.findViewById<LinearLayout>(R.id.bottomSettingsBar)
         val tvSettingsHeaderTitle = dialogView.findViewById<TextView>(R.id.tvSettingsHeaderTitle)
         val btnCancelSettings = dialogView.findViewById<Button>(R.id.btnCancelSettings)
         val btnSaveSettingsBottom = dialogView.findViewById<Button>(R.id.btnSaveSettingsBottom)
 
         ViewCompat.setOnApplyWindowInsetsListener(dialogView) { _, insets ->
-            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars())
-            val navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
-            val topInset = maxOf(statusBar.top, cutout.top)
+            val safeBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val bottomInset = maxOf(safeBars.bottom, ime.bottom)
             topSettingsBar.updatePadding(
-                top = topInset + dpToPx(8),
-                left = maxOf(dpToPx(16), statusBar.left),
-                right = maxOf(dpToPx(16), statusBar.right)
+                top = safeBars.top + dpToPx(10),
+                bottom = dpToPx(10),
+                left = safeBars.left + dpToPx(16),
+                right = safeBars.right + dpToPx(16)
+            )
+            settingsScrollView.updatePadding(
+                left = safeBars.left,
+                right = safeBars.right
             )
             bottomSettingsBar.updatePadding(
-                bottom = navBar.bottom + dpToPx(12)
+                left = safeBars.left + dpToPx(18),
+                right = safeBars.right + dpToPx(18),
+                top = dpToPx(12),
+                bottom = bottomInset + dpToPx(12)
             )
             insets
         }
@@ -2047,6 +2121,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         dialog.show()
+        ViewCompat.requestApplyInsets(dialogView)
     }
 
     private fun requestPinThermalWidget() {
@@ -2079,11 +2154,34 @@ class MainActivity : AppCompatActivity() {
             val banner = com.google.android.gms.ads.AdView(this).apply {
                 setAdSize(com.google.android.gms.ads.AdSize.BANNER)
                 adUnitId = BuildConfig.ADMOB_BANNER_UNIT_ID
+                adListener = object : com.google.android.gms.ads.AdListener() {
+                    override fun onAdLoaded() {
+                        if (!isFinishing && !isDestroyed && binding.adContainer.visibility != View.VISIBLE) {
+                            binding.adContainer.visibility = View.VISIBLE
+                            ViewCompat.requestApplyInsets(binding.rootLayout)
+                        }
+                    }
+
+                    override fun onAdFailedToLoad(error: com.google.android.gms.ads.LoadAdError) {
+                        if (!isFinishing && !isDestroyed && binding.adContainer.visibility != View.GONE) {
+                            binding.adContainer.visibility = View.GONE
+                            ViewCompat.requestApplyInsets(binding.rootLayout)
+                        }
+                    }
+                }
             }
             adView = banner
             binding.adContainer.removeAllViews()
-            binding.adContainer.addView(banner)
-            binding.adContainer.visibility = View.VISIBLE
+            binding.adContainer.addView(
+                banner,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER_HORIZONTAL
+                )
+            )
+            binding.adContainer.visibility = View.GONE
+            ViewCompat.requestApplyInsets(binding.rootLayout)
             val adRequest = com.google.android.gms.ads.AdRequest.Builder().build()
             banner.loadAd(adRequest)
         } catch (e: Exception) {

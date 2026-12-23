@@ -3,8 +3,6 @@
         <item name="colorPrimary">@color/accent_blue</item>
         <item name="colorSecondary">@color/accent_blue</item>
         <item name="colorControlActivated">@color/accent_blue</item>
-        <item name="android:statusBarColor">@color/bg_main</item>
-        <item name="android:navigationBarColor">@color/bg_main</item>
         <item name="android:windowBackground">@color/bg_main</item>
     </style>
 </resources>
