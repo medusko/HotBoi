@@ -122,7 +122,7 @@ object NotificationHelper {
         )
 
         val largeIconBitmap = try {
-            BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+            BitmapFactory.decodeResource(context.resources, R.drawable.ic_launcher_art)
         } catch (_: Exception) {
             null
         }

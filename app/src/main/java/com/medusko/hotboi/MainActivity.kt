@@ -976,7 +976,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val appIcon = ImageView(this).apply {
-            setImageResource(R.mipmap.ic_launcher)
+            setImageResource(R.drawable.ic_launcher_art)
             layoutParams = LinearLayout.LayoutParams(dpToPx(42), dpToPx(42)).apply {
                 marginEnd = dpToPx(12)
             }
