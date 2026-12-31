@@ -925,7 +925,7 @@ class MainActivity : AppCompatActivity() {
         val titleText = TextView(this).apply {
             text = "About HotBoi"
             setTextColor(tc.textPrimary)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
@@ -960,28 +960,62 @@ class MainActivity : AppCompatActivity() {
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
 
-        val identityCard = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dpToPx(12), dpToPx(10), dpToPx(12), dpToPx(10))
-            background = createRoundedDrawable(
-                fillColor = tc.bgDark,
-                cornerRadiusPx = 10f * density,
-                strokeWidthPx = strokePx,
-                strokeColor = tc.cardBorder
-            )
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                bottomMargin = dpToPx(10)
+        val accentSubtleBg = Color.argb(36, Color.red(tc.cyan), Color.green(tc.cyan), Color.blue(tc.cyan))
+        val accentSubtleBorder = Color.argb(96, Color.red(tc.cyan), Color.green(tc.cyan), Color.blue(tc.cyan))
+
+        fun createSectionHeader(label: String, topMarginDp: Int = 14): TextView {
+            return TextView(this).apply {
+                text = label
+                setTextColor(tc.cyan)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+                letterSpacing = 0.07f
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = dpToPx(topMarginDp)
+                }
             }
         }
 
-        val appIcon = ImageView(this).apply {
-            setImageResource(R.drawable.ic_launcher_art)
-            layoutParams = LinearLayout.LayoutParams(dpToPx(42), dpToPx(42)).apply {
+        // 1. HERO IDENTITY CARD
+        val heroCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dpToPx(14), dpToPx(14), dpToPx(14), dpToPx(12))
+            background = createRoundedDrawable(
+                fillColor = tc.bgDark,
+                cornerRadiusPx = 14f * density,
+                strokeWidthPx = strokePx,
+                strokeColor = tc.cardBorder
+            )
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+
+        val heroTopRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+
+        val appIconFrame = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dpToPx(48), dpToPx(48)).apply {
                 marginEnd = dpToPx(12)
             }
+            background = createRoundedDrawable(
+                fillColor = Color.parseColor("#101216"),
+                cornerRadiusPx = 12f * density,
+                strokeWidthPx = strokePx,
+                strokeColor = tc.cardBorder
+            )
+            clipToOutline = true
         }
-        identityCard.addView(appIcon)
+        appIconFrame.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_launcher_art)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        })
+        heroTopRow.addView(appIconFrame)
 
         val identityTextCol = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -994,70 +1028,211 @@ class MainActivity : AppCompatActivity() {
         identityTitleRow.addView(TextView(this).apply {
             text = "HotBoi"
             setTextColor(tc.textPrimary)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            typeface = Typeface.DEFAULT_BOLD
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
         })
         identityTitleRow.addView(TextView(this).apply {
-            text = "v${BuildConfig.VERSION_NAME}"
-            setTextColor(tc.amber)
+            text = "Android"
+            setTextColor(tc.cyan)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
-            typeface = Typeface.DEFAULT_BOLD
-            setPadding(dpToPx(6), dpToPx(1), dpToPx(6), dpToPx(1))
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setPadding(dpToPx(6), dpToPx(2), dpToPx(6), dpToPx(2))
             background = createRoundedDrawable(
-                fillColor = tc.cardBg,
-                cornerRadiusPx = 5f * density,
-                strokeWidthPx = strokePx,
-                strokeColor = tc.amber
+                fillColor = accentSubtleBg,
+                cornerRadiusPx = 6f * density,
+                strokeWidthPx = 0,
+                strokeColor = Color.TRANSPARENT
             )
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                marginStart = dpToPx(7)
+                marginStart = dpToPx(6)
             }
         })
         identityTextCol.addView(identityTitleRow)
         identityTextCol.addView(TextView(this).apply {
-            text = "Universal SFP+ / SFP28 Optical & Gateway Telemetry"
+            text = "SFP+ / SFP28 Optical & Gateway Thermal Monitor"
             setTextColor(tc.textSecondary)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dpToPx(2)
+            }
         })
-        identityCard.addView(identityTextCol)
-        scrollContent.addView(identityCard)
+        heroTopRow.addView(identityTextCol)
 
-        scrollContent.addView(TextView(this).apply {
-            text = "About"
+        val heroVersionCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.END
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dpToPx(8)
+            }
+        }
+        heroVersionCol.addView(TextView(this).apply {
+            text = "v$vName"
             setTextColor(tc.cyan)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            setPadding(dpToPx(7), dpToPx(3), dpToPx(7), dpToPx(3))
+            background = createRoundedDrawable(
+                fillColor = accentSubtleBg,
+                cornerRadiusPx = 6f * density,
+                strokeWidthPx = strokePx,
+                strokeColor = accentSubtleBorder
+            )
+        })
+        heroVersionCol.addView(TextView(this).apply {
+            text = "Build $vCode"
+            setTextColor(tc.textSecondary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f)
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dpToPx(2)
+            }
+        })
+        heroTopRow.addView(heroVersionCol)
+        heroCard.addView(heroTopRow)
+
+        heroCard.addView(View(this).apply {
+            setBackgroundColor(tc.cardBorder)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, strokePx).apply {
+                topMargin = dpToPx(10)
+                bottomMargin = dpToPx(9)
+            }
+        })
+
+        val currentMode = prefs.getString(SshCollector.KEY_COLLECTION_MODE, SshCollector.MODE_SSH) ?: SshCollector.MODE_SSH
+        val (modeLabel, modeColor) = when (currentMode) {
+            SshCollector.MODE_SSH -> Pair("SSH Direct", tc.green)
+            SshCollector.MODE_MAC_SERVER, SshCollector.MODE_SERVER, SshCollector.MODE_WIN_SERVER, SshCollector.MODE_LINUX_SERVER -> Pair("Collector Server", tc.green)
+            SshCollector.MODE_DEMO -> Pair("Live Demo", tc.green)
+            else -> Pair("Offline", tc.textSecondary)
+        }
+        val activeIface = prefs.getString(SshCollector.KEY_SFP_INTERFACE, SshCollector.DEFAULT_SFP_INTERFACE) ?: SshCollector.DEFAULT_SFP_INTERFACE
+        val activeUnit = prefs.getString(SshCollector.KEY_TEMP_UNIT, SshCollector.UNIT_CELSIUS) ?: SshCollector.UNIT_CELSIUS
+
+        val heroStatusRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        val statusLeft = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.2f)
+        }
+        statusLeft.addView(View(this).apply {
+            background = createRoundedDrawable(fillColor = modeColor, cornerRadiusPx = 10f * density, strokeWidthPx = 0, strokeColor = Color.TRANSPARENT)
+            layoutParams = LinearLayout.LayoutParams(dpToPx(7), dpToPx(7)).apply {
+                marginEnd = dpToPx(5)
+            }
+        })
+        statusLeft.addView(TextView(this).apply {
+            text = modeLabel
+            setTextColor(modeColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             typeface = Typeface.DEFAULT_BOLD
         })
+        heroStatusRow.addView(statusLeft)
+
+        heroStatusRow.addView(TextView(this).apply {
+            text = "Port: $activeIface"
+            setTextColor(tc.textSecondary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+
+        heroStatusRow.addView(TextView(this).apply {
+            text = "Unit: °$activeUnit"
+            setTextColor(tc.textSecondary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.END
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.8f)
+        })
+        heroCard.addView(heroStatusRow)
+        scrollContent.addView(heroCard)
+
+        // 2. OVERVIEW & FEATURE HIGHLIGHTS
+        scrollContent.addView(createSectionHeader("SFP+ & GATEWAY TELEMETRY", topMarginDp = 14))
 
         scrollContent.addView(TextView(this).apply {
             text = "HotBoi is a standalone on-device thermal and optical telemetry monitor for network gateways, switches, and SFP+ / SFP28 optical transceivers.\n\n" +
-                "Designed for network engineers and homelab operators, HotBoi connects directly from your Android device over pooled SSH (Ed25519 / RSA / password) or authenticated host collector servers to stream live laser optics thermals, dual-core CPU temperatures, optical Rx/Tx signal power (dBm), laser bias current (mA), and ICMP round-trip ping latency with automated threshold alerts."
+                "Designed for network engineers and homelab operators, HotBoi connects directly from your Android device over pooled SSH (Ed25519, RSA, or password) or authenticated host collector servers to stream live laser optics thermals, dual-core CPU temperatures, optical Rx/Tx signal power (dBm), laser bias current (mA), and ICMP round-trip ping latency with automated threshold alerts."
             setTextColor(tc.textPrimary)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setLineSpacing(dpToPx(3).toFloat(), 1f)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = dpToPx(6)
             }
         })
 
-        scrollContent.addView(TextView(this).apply {
-            text = "What's New in v${BuildConfig.VERSION_NAME}"
-            setTextColor(tc.cyan)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
-            typeface = Typeface.DEFAULT_BOLD
+        val featuresBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dpToPx(12), dpToPx(12), dpToPx(12), dpToPx(12))
+            background = createRoundedDrawable(
+                fillColor = tc.bgDark,
+                cornerRadiusPx = 12f * density,
+                strokeWidthPx = strokePx,
+                strokeColor = tc.cardBorder
+            )
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dpToPx(14)
+                topMargin = dpToPx(10)
             }
-        })
+        }
+
+        fun addFeatureItem(title: String, description: String, isFirst: Boolean = false) {
+            val itemCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    if (!isFirst) topMargin = dpToPx(9)
+                }
+            }
+            itemCol.addView(TextView(this).apply {
+                text = "• $title"
+                setTextColor(tc.textPrimary)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                typeface = Typeface.DEFAULT_BOLD
+            })
+            itemCol.addView(TextView(this).apply {
+                text = description
+                setTextColor(tc.textSecondary)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                setLineSpacing(dpToPx(2).toFloat(), 1f)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dpToPx(2)
+                }
+            })
+            featuresBox.addView(itemCol)
+        }
+
+        addFeatureItem(
+            title = "Pooled On-Device SSH Telemetry Engine",
+            description = "Pure POSIX /bin/sh and awk optical DOM probe over Ed25519, RSA, or password SSH with automatic interface discovery and zero gateway Python dependencies.",
+            isFirst = true
+        )
+        addFeatureItem(
+            title = "4x2 Home Screen Thermal Widget & Dark OLED",
+            description = "Glanceable Optic Temp, CPU 0 Temp, Rx Power, Ping Latency, PLOAM link state, and 1-tap live refresh across Dark Obsidian, Dark OLED, and Warm Linen.",
+        )
+        addFeatureItem(
+            title = "Automated Background Thermal Watchdog",
+            description = "WorkManager background polling with configurable °C or °F trip thresholds and high-priority thermal alert notifications."
+        )
+        addFeatureItem(
+            title = "Hardware Keystore & TOFU Fingerprint Pinning",
+            description = "Fail-closed AES-256-GCM credential encryption, strict TOFU ssh_known_hosts pinning, and WAN HTTPS enforcement."
+        )
+        scrollContent.addView(featuresBox)
+
+        // 3. RELEASE NOTES & WHAT'S NEW
+        scrollContent.addView(createSectionHeader("RELEASE NOTES & WHAT'S NEW", topMarginDp = 14))
 
         val whatsNewBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            val boxPadH = dpToPx(12)
-            val boxPadV = dpToPx(10)
-            setPadding(boxPadH, boxPadV, boxPadH, boxPadV)
+            setPadding(dpToPx(12), dpToPx(10), dpToPx(12), dpToPx(10))
             background = createRoundedDrawable(
                 fillColor = tc.bgDark,
-                cornerRadiusPx = 10f * density,
+                cornerRadiusPx = 12f * density,
                 strokeWidthPx = strokePx,
                 strokeColor = tc.cardBorder
             )
@@ -1067,38 +1242,30 @@ class MainActivity : AppCompatActivity() {
         }
 
         whatsNewBox.addView(TextView(this).apply {
-            text = "• Full Android 15 / 16 edge-to-edge system bars, display cutout safe areas, and IME keyboard inset handling\n" +
+            text = "• v$vName: Full Android 15 and 16 edge-to-edge system bars, display cutout safe areas, and IME keyboard inset handling\n" +
                 "• True Black Dark OLED Mode across main dashboard, charts, dialogs, and Home Screen Thermal Widget\n" +
                 "• Live Demo Mode with simulated SFP+ optical thermals, CPU telemetry, optical power, and ping latency\n" +
                 "• Medusko Home Screen Thermal Widget with live 2x2 KPI grid, link state pill, and 1-tap refresh\n" +
-                "• Pooled SSH session engine + pure POSIX shell probe (~150 ms polls, zero python3 gateway requirement)\n" +
-                "• Hardened TOFU SSH host-key pinning, fail-closed AES-256-GCM Keystore encryption & WAN HTTPS enforcement\n" +
-                "• Append-only JSONL storage + WebViewAssetLoader & WebMessageCompat O(1) incremental chart updates"
+                "• Pooled SSH session engine and pure POSIX shell probe (~150 ms polls, zero python3 gateway requirement)\n" +
+                "• Hardened TOFU SSH host-key pinning, fail-closed AES-256-GCM Keystore encryption, and WAN HTTPS enforcement"
             setTextColor(tc.textPrimary)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
             setLineSpacing(dpToPx(3).toFloat(), 1f)
         })
         scrollContent.addView(whatsNewBox)
 
-        scrollContent.addView(TextView(this).apply {
-            text = "Links & Resources"
-            setTextColor(tc.cyan)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
-            typeface = Typeface.DEFAULT_BOLD
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dpToPx(14)
-                bottomMargin = dpToPx(6)
-            }
-        })
+        // 4. LINKS & RESOURCES
+        scrollContent.addView(createSectionHeader("LINKS & RESOURCES", topMarginDp = 14))
 
-        fun createLinkButton(label: String, url: String): TextView {
+        fun createLinkButton(label: String, url: String, startMarginDp: Int = 0, endMarginDp: Int = 0): TextView {
             return TextView(this).apply {
                 text = label
                 setTextColor(tc.cyan)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
                 typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER
-                setPadding(dpToPx(8), dpToPx(7), dpToPx(8), dpToPx(7))
+                maxLines = 1
+                setPadding(dpToPx(4), dpToPx(7), dpToPx(4), dpToPx(7))
                 background = createRoundedDrawable(
                     fillColor = tc.bgDark,
                     cornerRadiusPx = 8f * density,
@@ -1106,8 +1273,8 @@ class MainActivity : AppCompatActivity() {
                     strokeColor = tc.cardBorder
                 )
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginStart = dpToPx(2)
-                    marginEnd = dpToPx(2)
+                    marginStart = dpToPx(startMarginDp)
+                    marginEnd = dpToPx(endMarginDp)
                 }
                 setOnClickListener {
                     it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -1120,27 +1287,21 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val linksRow1 = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        linksRow1.addView(createLinkButton("Changelog ↗", "https://github.com/medusko/HotBoi/blob/main/CHANGELOG.md"))
-        linksRow1.addView(createLinkButton("Releases ↗", "https://github.com/medusko/HotBoi/releases"))
-        scrollContent.addView(linksRow1)
-
-        val linksRow2 = LinearLayout(this).apply {
+        val linksRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = dpToPx(6)
             }
         }
-        linksRow2.addView(createLinkButton("Source Code ↗", "https://github.com/medusko/HotBoi"))
-        linksRow2.addView(createLinkButton("Sponsor ↗", "https://github.com/sponsors/Zlatty"))
-        scrollContent.addView(linksRow2)
+        linksRow.addView(createLinkButton("Changelog", "https://github.com/medusko/HotBoi/blob/main/CHANGELOG.md", endMarginDp = 3))
+        linksRow.addView(createLinkButton("Releases", "https://github.com/medusko/HotBoi/releases", startMarginDp = 3, endMarginDp = 3))
+        linksRow.addView(createLinkButton("Source", "https://github.com/medusko/HotBoi", startMarginDp = 3, endMarginDp = 3))
+        linksRow.addView(createLinkButton("Sponsor", "https://github.com/sponsors/Zlatty", startMarginDp = 3))
+        scrollContent.addView(linksRow)
 
         val contactBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dpToPx(12), dpToPx(10), dpToPx(12), dpToPx(10))
+            setPadding(dpToPx(12), dpToPx(9), dpToPx(12), dpToPx(9))
             background = createRoundedDrawable(
                 fillColor = tc.bgDark,
                 cornerRadiusPx = 10f * density,
@@ -1152,7 +1313,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        fun createContactRow(label: String, value: String, url: String): LinearLayout {
+        fun createContactRow(label: String, value: String, url: String, suffix: String? = null): LinearLayout {
             return LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -1165,7 +1326,7 @@ class MainActivity : AppCompatActivity() {
                     setTextColor(tc.textSecondary)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                     typeface = Typeface.DEFAULT_BOLD
-                    layoutParams = LinearLayout.LayoutParams(dpToPx(72), ViewGroup.LayoutParams.WRAP_CONTENT)
+                    layoutParams = LinearLayout.LayoutParams(dpToPx(64), ViewGroup.LayoutParams.WRAP_CONTENT)
                 })
                 addView(TextView(this@MainActivity).apply {
                     text = value
@@ -1179,12 +1340,20 @@ class MainActivity : AppCompatActivity() {
                         } catch (_: Exception) {}
                     }
                 })
+                if (suffix != null) {
+                    addView(TextView(this@MainActivity).apply {
+                        text = suffix
+                        setTextColor(tc.textSecondary)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                    })
+                }
             }
         }
 
         contactBox.addView(createContactRow("Website:", "medusko.com", "https://medusko.com"))
         contactBox.addView(createContactRow("Support:", "support@medusko.com", "mailto:support@medusko.com"))
-        contactBox.addView(createContactRow("Social:", "@meduskodev on Twitter", "https://twitter.com/meduskodev"))
+        contactBox.addView(createContactRow("Privacy:", "medusko.github.io/privacy", "https://medusko.github.io/privacy/#hotboi"))
+        contactBox.addView(createContactRow("Social:", "@meduskodev", "https://twitter.com/meduskodev", " (on Twitter)"))
         scrollContent.addView(contactBox)
 
         scrollContent.addView(TextView(this).apply {
@@ -1198,13 +1367,11 @@ class MainActivity : AppCompatActivity() {
         })
 
         scrollContent.addView(TextView(this).apply {
-            text = "HotBoi v$vName (Build $vCode) • Production Release • Built for Android 15 / Pixel\nDesigned & Engineered by Medusko"
+            text = "HotBoi v$vName (Build $vCode) • Built for Android • Designed & Engineered by Medusko"
             setTextColor(tc.textSecondary)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dpToPx(14)
+                topMargin = dpToPx(10)
                 bottomMargin = dpToPx(4)
             }
         })
@@ -1212,9 +1379,32 @@ class MainActivity : AppCompatActivity() {
         scrollView.addView(scrollContent)
         container.addView(scrollView)
 
+        val closeBtn = TextView(this).apply {
+            text = "Close"
+            setTextColor(tc.cyan)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(dpToPx(14), dpToPx(10), dpToPx(14), dpToPx(10))
+            background = createRoundedDrawable(
+                fillColor = tc.bgDark,
+                cornerRadiusPx = 10f * density,
+                strokeWidthPx = strokePx,
+                strokeColor = tc.cardBorder
+            )
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dpToPx(10)
+            }
+            setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                dialog.dismiss()
+            }
+        }
+        container.addView(closeBtn)
+
         dialog.setContentView(container)
         dialog.show()
-        val (width, maxHeight) = computeSafeDialogDimensions(widthFraction = 0.90f, maxHeightFraction = 0.85f)
+        val (width, maxHeight) = computeSafeDialogDimensions(widthFraction = 0.92f, maxHeightFraction = 0.86f)
         dialog.window?.setLayout(width, maxHeight)
     }
 
